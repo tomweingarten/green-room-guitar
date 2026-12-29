@@ -1,5 +1,7 @@
 // Practice log + active-session persistence (localStorage).
 
+import type { Guide } from '../data/bluesPractice'
+
 export type Rating = 1 | 2 | 3 // rough / ok / clean
 
 export interface LogEntry {
@@ -21,6 +23,7 @@ export interface SessionSegment {
     minutes: number
     link: string // /blues?... params to apply
     drillId?: string
+    guide?: Guide // steps that aren't a drill from the plan
     playedMs: number
 }
 
@@ -43,6 +46,12 @@ function read<T>(key: string, fallback: T): T {
     }
 }
 
+function write(key: string, value: unknown) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value))
+    } catch { /* storage full or unavailable: practice goes on, it just isn't saved */ }
+}
+
 export function loadLog(): LogEntry[] {
     return read<LogEntry[]>(LOG_KEY, [])
 }
@@ -51,7 +60,7 @@ export function appendLogEntry(entry: Omit<LogEntry, 'id'>): LogEntry {
     const full: LogEntry = { ...entry, id: `${entry.ts}-${Math.random().toString(36).slice(2, 7)}` }
     const log = loadLog()
     log.push(full)
-    localStorage.setItem(LOG_KEY, JSON.stringify(log))
+    write(LOG_KEY, log)
     return full
 }
 
@@ -60,7 +69,7 @@ export function setEntryRating(id: string, rating: Rating) {
     const e = log.find(x => x.id === id)
     if (e) {
         e.rating = rating
-        localStorage.setItem(LOG_KEY, JSON.stringify(log))
+        write(LOG_KEY, log)
     }
 }
 
@@ -70,9 +79,7 @@ export function loadProgress(): Record<string, boolean> {
 }
 
 export function saveProgress(done: Record<string, boolean>) {
-    try {
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(done))
-    } catch { /* storage unavailable — progress just won't persist */ }
+    write(PROGRESS_KEY, done)
 }
 
 export function loadActiveSession(): ActiveSession | null {
@@ -80,11 +87,11 @@ export function loadActiveSession(): ActiveSession | null {
 }
 
 export function saveActiveSession(s: ActiveSession) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+    write(SESSION_KEY, s)
 }
 
 export function clearActiveSession() {
-    localStorage.removeItem(SESSION_KEY)
+    try { localStorage.removeItem(SESSION_KEY) } catch { /* nothing stored */ }
 }
 
 // ---------------------------------------------------------------------------

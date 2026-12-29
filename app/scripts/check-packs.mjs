@@ -91,7 +91,22 @@ for (const folder of folders) {
             for (const c of s.choruses) {
                 if (!str(c.label) || !str(c.detail)) err(w, 'every chorus needs "label" and "detail"')
                 if (!OVERLAYS.has(c.overlay)) err(w, `overlay "${c.overlay}" must be one of ${[...OVERLAYS].join(', ')}`)
+                if (c.echo !== undefined && !['copy', 'answer'].includes(c.echo)) err(w, 'echo must be copy or answer')
                 if (c.role !== undefined && !['comp', 'bass', 'solo'].includes(c.role)) err(w, 'role must be comp, bass or solo')
+            }
+        }
+        // Same pattern as LICK_NOTE in src/data/lickNotation.ts.
+        const LICK_NOTE = /^([12])\.([1-4])([&t]?) ([1-6])\/(\d{1,2})(?:b([12]))?(~?)$/
+        for (const [i, l] of (b.licks ?? []).entries()) {
+            const w = `${where} blues.licks[${i}] "${l.id ?? ''}"`
+            if (!str(l.id) || !str(l.name) || !strs(l.over) || !l.over.length || !str(l.notes)) { err(w, 'needs id, name, "over" (list of chord pairs) and "notes"'); continue }
+            let last = -1
+            for (const n of l.notes.split(',')) {
+                const m = LICK_NOTE.exec(n.trim())
+                if (!m) { err(w, `can't read note "${n.trim()}" (example: "1.2& 3/7b2~")`); continue }
+                const at = (m[1] - 1) * 4 + (m[2] - 1) + (m[3] === '&' ? 2 / 3 : m[3] === 't' ? 1 / 3 : 0)
+                if (at <= last) err(w, `note "${n.trim()}" must come after the one before it`)
+                last = at
             }
         }
         const drillIds = new Set()
@@ -100,7 +115,12 @@ for (const folder of folders) {
             if (!str(p.id) || !str(p.name) || !Array.isArray(p.drills) || !p.drills.length) { err(w, 'needs id, name and a non-empty "drills" list'); continue }
             for (const d of p.drills) {
                 if (!str(d.id) || !str(d.title) || !str(d.goal) || !strs(d.how) || !str(d.doneWhen)) err(w, `drill "${d.id ?? '?'}" needs id, title, goal, how (list) and doneWhen`)
-                else if (drillIds.has(d.id)) err(w, `duplicate drill id "${d.id}"`)
+                for (const t of d.tabs ?? []) {
+                    const rows = str(t.tab) ? t.tab.split('\n').filter(r => r.includes('|')) : []
+                    if (!str(t.title) || !rows.length) err(w, `drill "${d.id}" tabs need a title and a tab with one line per string`)
+                    else if (new Set(rows.map(r => r.length)).size > 1) err(w, `drill "${d.id}" tab "${t.title}" has strings of different lengths`)
+                }
+                if (drillIds.has(d.id)) err(w, `duplicate drill id "${d.id}"`)
                 drillIds.add(d.id)
                 if (d.trainerLink !== undefined && !(str(d.trainerLink) && d.trainerLink.startsWith('/blues'))) err(w, `drill "${d.id}" trainerLink must start with /blues`)
             }

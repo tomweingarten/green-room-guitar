@@ -159,20 +159,6 @@
   margin: 6px 0 4px;
 }
 
-.bt-drill-goal {
-  color: var(--color-text-primary);
-  margin-bottom: 8px;
-}
-
-.bt-drill ul,
-.bt-session-drill ul {
-  margin: 0 0 10px;
-  padding-left: 20px;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
-
 .bt-seg-line {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -195,17 +181,6 @@
   font-size: var(--text-sm);
 }
 
-.bt-session-drill summary {
-  cursor: pointer;
-  color: var(--color-text-accent);
-  font-weight: 600;
-}
-
-.bt-session-drill p {
-  margin: 6px 0;
-  font-size: var(--text-sm);
-}
-
 .bt-rating {
   display: flex;
   align-items: center;
@@ -220,6 +195,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: var(--space-4);
+  align-items: start;
   margin-bottom: var(--space-6);
 }
 
@@ -244,7 +220,7 @@
 
 .bt .bt-coach-setup.is-on:hover {
   border-color: var(--color-accent-purple);
-  background: rgba(139, 92, 246, 0.06);
+  background: var(--color-accent-purple-glow);
 }
 
 .bt-fields {
@@ -283,9 +259,8 @@
 .bt-tempo-value {
   flex: 1;
   text-align: center;
-  font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -312,7 +287,7 @@
 
 .bt-coach-setup.is-on {
   border: 2px solid var(--color-accent-purple);
-  background: rgba(139, 92, 246, 0.06);
+  background: var(--color-accent-purple-glow);
 }
 
 .bt-coach-setup > .bt-row-between {
@@ -390,6 +365,10 @@
 
 .bt-basstab {
   margin-top: 12px;
+}
+
+.bt-perf .bt-basstab {
+  margin: 0 0 8px;
 }
 
 .bt-basstab .bt-row-between {
@@ -500,9 +479,8 @@
 }
 
 .bt-perf-clock {
-  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -516,10 +494,19 @@
 }
 
 .bt-perf-chorus {
-  /* Body font on purpose: Cinzel's "1" reads as a Roman numeral "I". */
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-accent);
+}
+
+.bt-perf-cue {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-primary);
+}
+
+.bt-perf-tab pre {
+  font-size: clamp(16px, 2vw, 26px);
 }
 
 .bt-stop {
@@ -535,7 +522,7 @@
   padding: 10px 16px;
   border-radius: var(--radius-md);
   border: 2px solid var(--color-accent-purple);
-  background: rgba(139, 92, 246, 0.08);
+  background: var(--color-accent-purple-glow);
 }
 
 .bt-coach-main {
@@ -650,12 +637,14 @@
 
 .bt-countin {
   display: flex;
-  gap: 18px;
+  gap: 14px;
   justify-content: center;
 }
 
 .bt-countin-dot {
-  width: clamp(58px, 7vw, 100px);
+  width: clamp(56px, 5.6vw, 100px);
+  line-height: 1;
+  flex-shrink: 0;
   aspect-ratio: 1;
   border-radius: 50%;
   display: flex;
@@ -753,7 +742,6 @@
   flex-direction: column;
   gap: 0;
   min-width: 78px !important;
-  font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.05;
@@ -772,6 +760,90 @@
   text-align: center;
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+.bt-fold summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.bt-fold[open] summary {
+  margin-bottom: 12px;
+}
+
+.bt-fold .bt-vocab {
+  margin: 0;
+}
+
+.bt-legend .bt-ring {
+  background: none;
+  border: 2px dashed var(--color-accent-teal);
+}
+
+.bt-cue {
+  margin-bottom: 8px;
+  padding: 4px 14px;
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-accent-purple);
+}
+
+.bt-cue.is-wait {
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+}
+
+.bt-memory {
+  margin: auto;
+  font-size: var(--text-xl);
+  color: var(--color-text-secondary);
+}
+
+.bt-perf .bt-lick {
+  padding: 10px 16px;
+}
+
+.lick-tab {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+.lick-tab svg {
+  flex: 1 1 300px;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.bt-fields-tune {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.bt-comp {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.bt-comp .bt-chord {
+  flex: 0 1 240px;
+  min-width: 0;
+  max-width: none;
+  opacity: 0.45;
+}
+
+.bt-comp svg {
+  width: 100%;
+  height: auto;
+  max-height: 32vh;
+}
+
+.bt-comp .bt-chord.is-now {
+  opacity: 1;
+  border-color: var(--color-accent-purple);
 }
 
 @media (max-width: 900px) {
@@ -794,8 +866,30 @@
     display: none;
   }
 
+  .bt-perf-top {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: var(--text-xs);
+  }
+
   .bt-perf-top .bt-stop {
     margin-left: auto;
+  }
+
+  .bt-perf-top .bt-kbd {
+    display: none;
+  }
+
+  .bt-perf .bt-lick {
+    padding: 8px 10px;
+  }
+
+  .bt-comp {
+    gap: 8px;
+  }
+
+  .bt-comp .bt-chord {
+    padding: 2px;
   }
 
   .bt-perf-fret,
@@ -822,6 +916,169 @@
     gap: 8px 12px;
     margin: 0;
     padding: 10px 0 0;
+  }
+}
+
+/* Phone on its side: chart and neck next to each other, controls below the fold. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .bt-perf {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 6px 14px;
+    padding: 6px 12px;
+  }
+
+  .bt-perf-cue,
+  .bt-perf-top,
+  .bt-coach,
+  .bt-dock {
+    grid-column: 1 / -1;
+  }
+
+  .bt-perf-top {
+    flex-wrap: nowrap;
+  }
+
+  .bt-dock {
+    position: static;
+    margin: 0;
+    padding: 6px 0 0;
+  }
+
+  /* The tab says it all; the neck wouldn't fit beside it. */
+  .bt-perf-fret:has(.bt-basstab) .fretboard-wrap,
+  .bt-perf-fret:has(.bt-basstab) .bt-perf-fret-head {
+    display: none;
+  }
+
+  .bt-perf-cue {
+    font-size: var(--text-sm);
+  }
+
+  .bt-perf-tab pre {
+    font-size: 14px;
+  }
+
+  .bt-lick .bt-dock-group .btn {
+    padding: 4px 10px;
+    min-height: 0;
+  }
+
+  .bt-perf .bt-lick {
+    padding: 4px 12px;
+  }
+
+  .lick-tab svg {
+    max-height: 132px;
+  }
+
+  /* One bar at a time, big enough to read. */
+  .lick-tab svg:not(.is-now) {
+    display: none;
+  }
+
+  .bt-comp svg {
+    max-height: 200px;
+  }
+
+  .bt-stop {
+    min-height: 34px;
+    padding: 4px 12px;
+  }
+
+  .bt-coach {
+    padding: 4px 12px;
+  }
+
+  .bt-coach-detail,
+  .bt-perf .form-bar-sub,
+  .bt-perf .form-bar-top,
+  .bt-perf-fret-head .bt-legend,
+  .bt-stop .bt-kbd {
+    display: none;
+  }
+
+  .bt-coach-label {
+    font-size: var(--text-base);
+  }
+
+  .bt-coach-side {
+    flex-direction: row;
+  }
+
+  .bt-perf-main {
+    gap: 6px;
+    align-content: start;
+  }
+
+  .bt-now-chord {
+    font-size: 48px;
+  }
+
+  .bt-now-row > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bt-now-sub,
+  .bt-next .bt-muted-sm,
+  .bt-next .bt-eyebrow {
+    display: none;
+  }
+
+  .bt-next-chord {
+    font-size: 26px;
+  }
+
+  .bt-beats {
+    margin-top: 0;
+    gap: 6px;
+  }
+
+  .bt-cue {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .bt-countin + .bt-muted-sm {
+    display: none;
+  }
+
+  .bt-perf-meta,
+  .bt-perf-chorus {
+    white-space: nowrap;
+  }
+
+  .bt-countin-dot {
+    width: 48px;
+    font-size: 22px;
+  }
+
+  .bt-perf .form-chart {
+    gap: 4px;
+  }
+
+  .bt-perf .form-bar {
+    padding: 4px 4px 9px;
+  }
+
+  .bt-perf .form-bar-main {
+    font-size: 1rem;
+  }
+
+  .bt-perf-fret {
+    min-height: min-content;
+  }
+
+  .bt-perf-fret .bt-basstab {
+    margin: 0;
+    padding: 6px 12px;
+  }
+
+  .bt-perf-fret .fretboard-wrap svg {
+    min-width: 0 !important;
   }
 }
 

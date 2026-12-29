@@ -1,0 +1,74 @@
+.drill-guide {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.drill-guide dl {
+  margin: 6px 0 10px;
+}
+
+.drill-guide dl > div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 10px;
+}
+
+.drill-guide dt {
+  color: var(--color-text-muted);
+}
+
+.drill-guide dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.drill-guide summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.drill-guide ol {
+  margin: 6px 0 4px;
+  padding-left: 22px;
+}
+
+.drill-guide li {
+  margin-bottom: 6px;
+}
+
+.drill-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 8px 0 12px;
+}
+
+.drill-tab {
+  margin: 0;
+  max-width: 100%;
+}
+
+.drill-tab figcaption {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.drill-tab pre {
+  margin: 2px 0 0;
+  padding: 0;
+  overflow-x: auto;
+  background: none;
+  border: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 480px) {
+  .drill-guide dl > div {
+    display: block;
+    margin-bottom: 6px;
+  }
+}

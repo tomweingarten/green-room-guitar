@@ -6,9 +6,37 @@
   "blues": {
     "scripts": [
       {
+        "id": "echo",
+        "name": "Echo (learn licks by ear)",
+        "description": "The band's guitarist plays two bars, you play the next two. Two choruses to copy the licks by ear, one to answer them with your own, then a new set.",
+        "choruses": [
+          {
+            "label": "Copy it",
+            "detail": "Play back what you heard. Miss a note, keep the rhythm.",
+            "overlay": "off",
+            "role": "solo",
+            "echo": "copy"
+          },
+          {
+            "label": "Copy it again",
+            "detail": "Same licks. Match the bends and the vibrato this time.",
+            "overlay": "off",
+            "role": "solo",
+            "echo": "copy"
+          },
+          {
+            "label": "Answer it",
+            "detail": "Keep the lick's rhythm and change how it ends.",
+            "overlay": "bb-box",
+            "role": "solo",
+            "echo": "answer"
+          }
+        ]
+      },
+      {
         "id": "looper",
         "name": "Looper Workflow",
-        "description": "The core looper drill. Arm your looper, record a comp chorus against the app click, overdub a bass chorus, then solo over your own loop. Mute the app click once your loop is running. The app's bass and organ stay silent — your loop is the band.",
+        "description": "Record a comp chorus against the app, overdub the bass, then solo over your own loop. The app's bass and organ stay silent: your loop is the band.",
         "noBacking": true,
         "choruses": [
           {
@@ -25,7 +53,7 @@
           },
           {
             "label": "🎸 Solo: minor pentatonic",
-            "detail": "Loop is running — turn the app click off or down. One chorus, minor pentatonic only. Milk bends and vibrato.",
+            "detail": "Turn off the app's click and drums (M, D). If your loop drifts from the chart, trust your ears. One chorus, minor pentatonic only.",
             "overlay": "minor-pent"
           },
           {
@@ -34,7 +62,7 @@
             "overlay": "chord-tones"
           },
           {
-            "label": "🎸 Solo: BB box",
+            "label": "🎸 Solo: major + minor",
             "detail": "Mix major and minor pentatonic — sweet on the I, gritty on the IV and V.",
             "overlay": "bb-box"
           }
@@ -56,7 +84,7 @@
             "overlay": "major-pent"
           },
           {
-            "label": "BB box (mix both)",
+            "label": "Major + minor",
             "detail": "Major over I, minor over IV and V — or blend with the ♭3→3 bend.",
             "overlay": "bb-box"
           },
@@ -67,12 +95,12 @@
           },
           {
             "label": "Chord tones",
-            "detail": "Arpeggios only: R-3-5-♭7 of the current chord. Land the 3rd on every change.",
+            "detail": "Arpeggios only: R-3-5-♭7 of the current chord (♭3 on minor chords). Land the 3rd on every change.",
             "overlay": "chord-tones"
           },
           {
-            "label": "Mixolydian per chord",
-            "detail": "Full scale rooted on each chord. The final level — switch scales with the changes.",
+            "label": "Scale per chord",
+            "detail": "A full scale rooted on each chord: Mixolydian on 7ths, Dorian on minor 7ths.",
             "overlay": "chord-mixolydian"
           }
         ]
@@ -84,26 +112,26 @@
         "choruses": [
           {
             "label": "🎹 Comp",
-            "detail": "Rhythm role. 9th-chord stabs or Texas shuffle. Stay out of the singer's way — dynamics down.",
+            "detail": "Rhythm. The shuffle, or 9th chords as short, muted hits. Keep it quiet.",
             "overlay": "chord-tones",
             "role": "comp"
           },
           {
             "label": "🎸 Solo — chorus 1",
-            "detail": "First solo chorus: start simple and low. Leave space — call and response with yourself.",
+            "detail": "Start low and simple. Play two bars, rest two.",
             "overlay": "blues-scale",
             "role": "solo",
             "callResponse": true
           },
           {
             "label": "🎸 Solo — chorus 2",
-            "detail": "Build: move up the neck, denser phrases, bigger bends. Peak at bar 9 (the V chord).",
+            "detail": "Build: higher notes, busier phrases, bigger bends. Peak in bar 9.",
             "overlay": "bb-box",
             "role": "solo"
           },
           {
             "label": "🎻 Bass line",
-            "detail": "Walking boogie on the low strings. Nail the roots on every change — the band depends on you.",
+            "detail": "Boogie bass on the low strings. Hit the root on beat 1 of every change.",
             "overlay": "bass-line",
             "role": "bass"
           }
@@ -112,8 +140,15 @@
       {
         "id": "phrasing",
         "name": "Call & Response Phrasing",
-        "description": "The #1 phrasing drill. Play a 2-bar phrase, rest 2 bars. The grid shows 🎸 on play bars and 🤫 on rest bars. Resting is harder than playing — count through it.",
+        "description": "Play a 2-bar phrase, rest 2 bars. The chart marks which is which. Resting is harder than playing: count through it.",
         "choruses": [
+          {
+            "label": "Three notes only",
+            "detail": "Pick three neighbouring notes and use nothing else. Rhythm, bends and space have to do the work.",
+            "overlay": "minor-pent",
+            "role": "solo",
+            "callResponse": true
+          },
           {
             "label": "Call & response — minor pent",
             "detail": "Two-bar phrase, two-bar silence. Make each phrase answer the previous one.",
@@ -121,7 +156,7 @@
             "callResponse": true
           },
           {
-            "label": "Call & response — BB box",
+            "label": "Call & response — major + minor",
             "detail": "Same, sweeter palette. Try: same rhythm, different notes for the answer.",
             "overlay": "bb-box",
             "callResponse": true
@@ -130,6 +165,13 @@
             "label": "Call & response — chord tones",
             "detail": "End every phrase on a chord tone of the bar you're in.",
             "overlay": "chord-tones",
+            "callResponse": true
+          },
+          {
+            "label": "Say it twice, then answer (AAB)",
+            "detail": "One phrase over bars 1–2. Repeat it over the IV in bars 5–6. Answer it over the V in bars 9–10.",
+            "overlay": "bb-box",
+            "role": "solo",
             "callResponse": true
           }
         ]
@@ -140,89 +182,175 @@
         "id": "p1",
         "name": "Own the Form",
         "weeks": "Weeks 1–3",
-        "focus": "Never get lost in 12 bars again",
-        "why": "Everything else sits on top of this. At a jam nobody counts bars for you — you must feel where you are in the form (and hear the quick change vs. slow change) even while concentrating on your hands. The looper is the perfect teacher because a sloppy loop point is instant, honest feedback on your timing.",
+        "focus": "Play rhythm through a 12-bar blues without losing your place.",
+        "why": "A blues is the same 12 bars repeated. Each time through is called a chorus, and nobody at a jam counts the bars for you. Once your hands keep the rhythm on their own, you can feel which bar you’re in.",
         "drills": [
           {
             "id": "p1-shuffle-comp",
-            "title": "Shuffle comping at 3 tempos",
-            "goal": "Lock the shuffle feel with the click on 2 & 4 (the \"snare\").",
-            "how": [
-              "Texas shuffle pattern (R+5 / R+6) through the quick-change form.",
-              "One session each at 70, 90, and 110 BPM.",
-              "Call the bar numbers out loud as you play — yes, really."
+            "title": "Shuffle rhythm at 70, 90 and 110 BPM",
+            "improves": "Steady rhythm playing (“comping”), and knowing which bar you’re in.",
+            "goal": "Two-string shuffle chords through the 12 bars, over and over, with the band.",
+            "tabs": [
+              {
+                "title": "A7",
+                "tab": "   1  &  2  &  3  &  4  &\nD |2--2--4--4--2--2--4--4--|\nA |0--0--0--0--0--0--0--0--|",
+                "chord": "A7"
+              },
+              {
+                "title": "D7",
+                "tab": "   1  &  2  &  3  &  4  &\nG |2--2--4--4--2--2--4--4--|\nD |0--0--0--0--0--0--0--0--|",
+                "chord": "D7"
+              },
+              {
+                "title": "E7",
+                "tab": "   1  &  2  &  3  &  4  &\nA |2--2--4--4--2--2--4--4--|\nE |0--0--0--0--0--0--0--0--|",
+                "chord": "E7"
+              }
             ],
-            "doneWhen": "You can hold a conversation-level thought while comping and still know what bar you're in.",
-            "trainerLink": "/blues?form=quick-change&key=A&bpm=90&click=2and4&overlay=chord-tones&drill=p1-shuffle-comp"
+            "how": [
+              "With the band stopped, repeat the A7 bar: all downstrokes, first finger on fret 2, ring finger on fret 4. Rest your palm on the strings near the bridge to keep it short. Swing it: long-short, long-short.",
+              "Practise moving to D7 and E7. It’s the same shape on other strings.",
+              "Press Start at 70 BPM and follow the chart for 5 minutes. The click lands on beats 2 and 4, where you play fret 4. If you slip, rejoin on the next bar.",
+              "Then say the bar number out loud on beat 1 of every bar, 1 to 12.",
+              "When you get through three choruses (three times through the 12 bars) without getting lost, use 90 BPM next session, then 110."
+            ],
+            "doneWhen": "You play three choruses at 110 BPM and can say the bar number whenever you choose.",
+            "cue": "Say the bar number on beat 1. If you slip, rejoin on the next bar.",
+            "trainerLink": "/blues?form=quick-change&key=A&bpm=70&click=2and4&overlay=off&drill=p1-shuffle-comp"
           },
           {
             "id": "p1-loop-point",
-            "title": "Clean 12-bar loop into the looper",
-            "goal": "Record a comp chorus with a seamless loop point.",
-            "how": [
-              "Start the trainer for the count-in and click, quantize ON on the looper if it has one.",
-              "REC on beat 1 of bar 1 → PLAY exactly on the next beat 1.",
-              "Listen through 3 loop cycles: does the seam bump? Re-record until it doesn't.",
-              "Then do it with quantize OFF."
+            "title": "Record a 12-bar loop that repeats cleanly",
+            "improves": "Your timing. A looper repeats every early or late press back to you.",
+            "goal": "One chorus of the shuffle rhythm, recorded into a looper pedal.",
+            "tabs": [
+              {
+                "title": "A7",
+                "tab": "   1  &  2  &  3  &  4  &\nD |2--2--4--4--2--2--4--4--|\nA |0--0--0--0--0--0--0--0--|",
+                "chord": "A7"
+              },
+              {
+                "title": "D7",
+                "tab": "   1  &  2  &  3  &  4  &\nG |2--2--4--4--2--2--4--4--|\nD |0--0--0--0--0--0--0--0--|",
+                "chord": "D7"
+              },
+              {
+                "title": "E7",
+                "tab": "   1  &  2  &  3  &  4  &\nA |2--2--4--4--2--2--4--4--|\nE |0--0--0--0--0--0--0--0--|",
+                "chord": "E7"
+              }
             ],
-            "doneWhen": "3 out of 4 takes loop seamlessly with quantize OFF.",
-            "trainerLink": "/blues?form=quick-change&key=E&bpm=80&script=looper&drill=p1-loop-point"
+            "how": [
+              "Press Start, then B to silence the band. Keep the drums and click.",
+              "After the count-in, press record exactly on beat 1 of bar 1 and play the shuffle through all 12 bars.",
+              "When the chart returns to bar 1, press again exactly on beat 1.",
+              "Stop the trainer. Tap your foot to three repeats of your loop. If it jumps ahead where it restarts, your second press was early. If it hangs, it was late. Record it again.",
+              "If your looper corrects timing for you (“quantize”), turn that off once this feels easy."
+            ],
+            "doneWhen": "Three takes out of four repeat with no bump, with quantize off.",
+            "cue": "Record on beat 1 of bar 1. Press again on the next beat 1.",
+            "trainerLink": "/blues?form=quick-change&key=A&bpm=80&overlay=off&drill=p1-loop-point"
           },
           {
             "id": "p1-forms",
-            "title": "Know all the forms",
-            "goal": "Hear the difference between standard, quick-change, 8-bar, and minor blues.",
+            "title": "Recognise four blues forms by ear",
+            "improves": "Hearing where the chords change, so you can join a song you don’t know.",
+            "goal": "One strum on beat 1 of each bar, saying the chord name as you play it.",
             "how": [
-              "One day per form: comp it, then sing the roots over the click.",
-              "The jam-critical skill: recognizing the quick change in bar 2 by ear."
+              "Take one form per session from the Form menu: Standard, Quick Change, 8-Bar, Minor.",
+              "Play three choruses with the chart showing. Any chord shapes will do; there are some under Chord voicings.",
+              "Listen for what gives each form away. In A, Standard stays on A7 for four bars. Quick Change goes to D7 in bar 2. 8-Bar goes to E7 in bar 2. Minor starts on Am7, which sounds darker.",
+              "Set Chart to Blind, which hides the chord names. Say each chord just before it arrives, then switch back to check yourself.",
+              "Once you’ve played all four, put on blues recordings and name the form within four bars."
             ],
-            "doneWhen": "You can name the form from hearing the first 4 bars of any blues recording.",
-            "trainerLink": "/blues?form=standard&key=A&bpm=80&drill=p1-forms"
+            "doneWhen": "You hear the first four bars of a blues recording and can say which of the four it is.",
+            "cue": "Strum on beat 1 and say the chord. Listen for what happens in bar 2.",
+            "trainerLink": "/blues?form=standard&key=A&bpm=80&overlay=off&drill=p1-forms"
           }
         ]
       },
       {
         "id": "p2",
-        "name": "Bass Lines & the Low End",
+        "name": "Bass Lines",
         "weeks": "Weeks 3–6",
-        "focus": "Walking/boogie bass through the whole form",
-        "why": "Bass lines are chord-tone training in disguise — R, 3, 5, 6, ♭7 of every chord, in time, with no room to hide. They're also your role at the open mic whenever another guitarist solos: two guitars means one holds the low end. This phase is what makes you a duo instead of two soloists.",
+        "focus": "Play the bass part through the whole form.",
+        "why": "When another guitarist solos, someone has to hold down the low end. The bass line also teaches your hand where the notes of each chord are, which is what you need for soloing in Phase 3.",
         "drills": [
           {
             "id": "p2-boogie",
-            "title": "Boogie bass on one chord",
-            "goal": "The R-3-5-6-♭7-6-5-3 pattern under your fingers on all three chords.",
-            "how": [
-              "Follow the bass tab in the trainer (bass-line overlay).",
-              "Loop just the I chord first (record one bar into the looper), then IV, then V.",
-              "Swing the 8ths — shuffle feel, palm-muted."
+            "title": "Boogie bass, one chord at a time",
+            "improves": "The bass pattern as a habit, so your hand finds it from any chord.",
+            "goal": "Eight single notes a bar, up the chord and back down: root, 3, 5, 6, ♭7, 6, 5, 3.",
+            "tabs": [
+              {
+                "title": "A7",
+                "tab": "   1  &  2  &  3  &  4  &\nD |---------4--5--4--------|\nA |---4--7-----------7--4--|\nE |5-----------------------|",
+                "chord": "A7"
+              },
+              {
+                "title": "D7",
+                "tab": "   1  &  2  &  3  &  4  &\nG |---------4--5--4--------|\nD |---4--7-----------7--4--|\nA |5-----------------------|",
+                "chord": "D7"
+              },
+              {
+                "title": "E7",
+                "tab": "   1  &  2  &  3  &  4  &\nG |---------6--7--6--------|\nD |---6--9-----------9--6--|\nA |7-----------------------|",
+                "chord": "E7"
+              }
             ],
-            "doneWhen": "You can play the pattern from any of the three roots without looking at the tab.",
-            "trainerLink": "/blues?form=standard&key=A&bpm=70&overlay=bass-line&drill=p2-boogie"
+            "how": [
+              "With the band stopped, learn the A7 bar slowly. Start with your middle finger on fret 5, so your first finger covers fret 4 and your little finger fret 7. Mute lightly with your palm, and swing it long-short.",
+              "Press Start. The trainer repeats bars 1–4, which are all A7. Play until you no longer read the tab.",
+              "Set Loop to Bars 5–8 and learn the D7 bar: two bars of D7, then two of A7.",
+              "Set Loop to Bars 9–12, which adds E7."
+            ],
+            "doneWhen": "You play the pattern on all three chords at 70 BPM without looking at the tab.",
+            "cue": "Swing it long-short. Land the root on beat 1.",
+            "trainerLink": "/blues?form=standard&key=A&bpm=70&overlay=bass-line&loop=1-4&drill=p2-boogie"
           },
           {
             "id": "p2-full-form",
-            "title": "Bass line through the full form",
-            "goal": "Unbroken walking bass for 3 choruses, hitting every change on beat 1.",
+            "title": "Bass line through all 12 bars",
+            "improves": "Changing chords in time without a gap.",
+            "goal": "The same boogie pattern through the whole form, in the key of E.",
             "how": [
-              "Trainer at 70 BPM, bass-line overlay, watch the chord grid.",
-              "The hard part is the switch — the last 2 notes of each bar should lead your hand to the next root.",
-              "Push to 100 BPM over two weeks."
+              "Press Start at 70 BPM and follow the bass tab, which changes with the chord.",
+              "Look ahead: during the last two notes of each bar, move your eyes to where the next root is.",
+              "If one change trips you up, set Loop to the two bars around it, then go back to Whole form.",
+              "When three choruses go by without a stumble, add 5 BPM. Work up to 100 over a couple of weeks."
             ],
-            "doneWhen": "3 clean choruses at 100 BPM with your eyes off the fretboard tab.",
+            "doneWhen": "Three clean choruses at 100 BPM without looking at the tab.",
+            "cue": "Look ahead to the next root during beat 4.",
             "trainerLink": "/blues?form=quick-change&key=E&bpm=70&overlay=bass-line&drill=p2-full-form"
           },
           {
             "id": "p2-loop-swap",
-            "title": "Looper role swap",
-            "goal": "Comp over your recorded bass; bass under your recorded comp.",
-            "how": [
-              "Record a bass-line chorus into the looper, then comp 9th-chord stabs over it.",
-              "Next session, reverse it: record comping, play bass live underneath.",
-              "This is the two-guitar open-mic arrangement, solo practice edition."
+            "title": "Be both guitarists with a looper",
+            "improves": "Fitting your part around another one, as you would with a second guitarist.",
+            "goal": "Chords over your own recorded bass line, then a bass line under your own recorded chords.",
+            "tabs": [
+              {
+                "title": "A9",
+                "tab": "e |x--|\nB |5--|\nG |4--|\nD |5--|\nA |4--|\nE |x--|"
+              },
+              {
+                "title": "D9",
+                "tab": "e |x--|\nB |5--|\nG |5--|\nD |4--|\nA |5--|\nE |x--|"
+              },
+              {
+                "title": "E9",
+                "tab": "e |x--|\nB |7--|\nG |7--|\nD |6--|\nA |7--|\nE |x--|"
+              }
             ],
-            "doneWhen": "Both directions feel comfortable and locked for 5+ minutes straight.",
-            "trainerLink": "/blues?form=quick-change&key=A&bpm=85&script=looper&drill=p2-loop-swap"
+            "how": [
+              "Press Start, then B to silence the band. Record one chorus of the bass line into your looper.",
+              "Stop the trainer. Over your loop, play the 9th chords as short, muted hits on beats 2 and 4. Leave the low strings to the bass.",
+              "Play for 5 minutes. If you drift from the loop, stop and come back in at bar 1.",
+              "Next session, swap: record the chords, then play the bass line over them."
+            ],
+            "doneWhen": "You play each part over the other for 5 minutes without drifting.",
+            "cue": "Record the bass line first, one full chorus.",
+            "trainerLink": "/blues?form=quick-change&key=A&bpm=85&overlay=bass-line&drill=p2-loop-swap"
           }
         ]
       },
@@ -230,87 +358,183 @@
         "id": "p3",
         "name": "Play the Changes",
         "weeks": "Weeks 6–10",
-        "focus": "From one-scale soloing to chord-aware soloing",
-        "why": "This is the single biggest leap past where you are now. Pentatonic-over-everything works, but the moment you land the 3rd of the IV chord on its downbeat, you sound like a different player. The ear upgrade: hearing each chord as its own tonal center instead of one key blanket.",
+        "focus": "Solo so that a listener could hear the chords change without the band.",
+        "why": "One pentatonic scale works over a whole blues, but it ignores the chords. The 3rd of a chord is the note that most clearly says which chord it is. Playing it as the chord arrives makes your solo follow the song.",
         "drills": [
           {
             "id": "p3-thirds",
-            "title": "Target the 3rds",
-            "goal": "Land the 3rd of the new chord on beat 1 of every change.",
-            "how": [
-              "Chord-tones overlay; whole notes only at first — one note per bar, but the RIGHT note.",
-              "Then two notes per bar, then free phrasing that still lands the 3rd on changes.",
-              "Key bars: 5 (IV arrives), 9 (V arrives), 11–12 (turnaround)."
+            "title": "Land on the 3rd when the chord changes",
+            "improves": "Soloing that follows the chords.",
+            "goal": "The 3rd of each new chord on beat 1, where the chord changes.",
+            "tabs": [
+              {
+                "title": "A7: C#",
+                "tab": "G |6--|\nD |---|",
+                "chord": "A7"
+              },
+              {
+                "title": "D7: F#",
+                "tab": "G |---|\nD |4--|",
+                "chord": "D7"
+              },
+              {
+                "title": "E7: G#",
+                "tab": "G |---|\nD |6--|",
+                "chord": "E7"
+              }
             ],
-            "doneWhen": "You hit the 3rd on 90% of changes without watching the overlay.",
+            "how": [
+              "Learn these three notes, all within three frets of each other. Say the chord as you play each one.",
+              "Press Start and play only that one note on beat 1 of every bar. Let it ring.",
+              "Set Loop to Bars 4–5 (A7 to D7). Improvise lightly in bar 4, then land on D7’s 3rd on beat 1 of bar 5. From beat 3, a ring on the neck shows the next chord’s 3rd.",
+              "Go back to Whole form. Improvise freely, but land on the 3rd at every chord change.",
+              "Tick “Fade the neck” and do it without the dots."
+            ],
+            "doneWhen": "You land at least 9 of 10 changes in time with the neck faded.",
+            "cue": "Aim for the ringed note: the next chord’s 3rd, on beat 1.",
             "trainerLink": "/blues?form=quick-change&key=A&bpm=70&overlay=chord-tones&drill=p3-thirds"
           },
           {
             "id": "p3-scale-switch",
-            "title": "Scale Switcher script",
-            "goal": "Hear what each scale choice adds over identical changes.",
+            "title": "Hear what each scale sounds like",
+            "improves": "Choosing a scale for its sound instead of out of habit.",
+            "goal": "The same short phrase idea, using a different scale each chorus.",
             "how": [
-              "Run the Scale Switcher script — the overlay changes every chorus automatically.",
-              "Record a comp loop in your looper first so you solo over real harmony, not just clicks.",
-              "Journal one sentence after: which scale sounded best over which chord?"
+              "Press Start. The trainer changes the notes shown on the neck every chorus. Play only those notes.",
+              "Keep your phrases short and similar, so the scale is the main thing that changes.",
+              "After the minor and major pentatonic choruses, notice the difference: minor is tougher, major is sweeter. In A, major pentatonic is your minor pentatonic shape moved down three frets, from fret 5 to fret 2.",
+              "Afterwards, decide which scale you liked best over A7 and which over D7.",
+              "Next time, set practice to Free play. Play minor for one chorus and major for the next, without looking."
             ],
-            "doneWhen": "You can deliberately switch minor pent → major pent → mixed mid-chorus and hear the color change.",
+            "doneWhen": "You can switch from minor to major pentatonic mid-solo on purpose and hear the change.",
             "trainerLink": "/blues?form=quick-change&key=A&bpm=85&script=scales&drill=p3-scale-switch"
           },
           {
             "id": "p3-minor-blues",
-            "title": "Minor blues is its own animal",
-            "goal": "Solo over the minor form (\"The Thrill Is Gone\") with Dorian color.",
-            "how": [
-              "Minor pent works everywhere here, but add the 6 (Dorian) over the i chord.",
-              "The ♭VI7 → V7 turnaround (bars 9–10) wants chord tones — arpeggiate it."
+            "title": "Solo over a minor blues",
+            "improves": "Handling the two chords in a minor blues that the usual scale doesn’t fit well.",
+            "goal": "B minor pentatonic for most of the form, then the notes of G7 and F#7 in bars 9 and 10.",
+            "tabs": [
+              {
+                "title": "G7",
+                "tab": "   1  2  3  4\nB |---------6--|\nG |---4--7-----|\nD |5-----------|",
+                "chord": "G7"
+              },
+              {
+                "title": "F#7",
+                "tab": "   1  2  3  4\nB |---------5--|\nG |---3--6-----|\nD |4-----------|",
+                "chord": "F#7"
+              }
             ],
-            "doneWhen": "You navigate ♭VI7–V7 with chord tones instead of coasting through it.",
-            "trainerLink": "/blues?form=minor&key=B&bpm=75&overlay=minor-pent&drill=p3-minor-blues"
+            "how": [
+              "Learn the G7 notes. F#7 is the same shape one fret lower.",
+              "Set Loop to Bars 9–12. Play one note per beat: up G7 in bar 9, up F#7 in bar 10, then rest for two bars.",
+              "Go back to Whole form. Improvise in B minor pentatonic at fret 7 and switch to those notes in bars 9 and 10.",
+              "Extra colour: over Bm7, try G# (B string, fret 9). Avoid it over Em7, where it clashes."
+            ],
+            "doneWhen": "You play the notes of G7 and F#7 in time in bars 9 and 10, three choruses in a row.",
+            "cue": "Bars 9 and 10: play the notes of G7, then F#7.",
+            "trainerLink": "/blues?form=minor&key=B&bpm=75&feel=straight&overlay=minor-pent&drill=p3-minor-blues"
           }
         ]
       },
       {
         "id": "p4",
-        "name": "Vocabulary & Phrasing",
+        "name": "Licks and Phrasing",
         "weeks": "Weeks 10–14",
-        "focus": "Sound like blues, not like scales",
-        "why": "Scales are the alphabet; licks and phrasing are the language. Blues is a vocal music — the best solos breathe like a singer. Space, dynamics, bend accuracy, and vibrato consistency separate players faster than note choice. This phase converts your theory into things a bar audience actually feels.",
+        "focus": "Play solos that sound like sentences instead of scales.",
+        "why": "Knowing the right notes isn’t enough. Blues solos are built from short phrases, with space between them, bends that reach the right pitch and endings that sound finished.",
         "drills": [
           {
-            "id": "p4-call-response",
-            "title": "Call & response discipline",
-            "goal": "2-bar phrase, 2-bar rest, every chorus.",
+            "id": "p4-echo",
+            "title": "Copy licks by ear",
+            "improves": "Your ear, and a stock of real blues phrases to use in solos.",
+            "goal": "The band’s guitarist plays two bars. You play the same thing back in the next two.",
             "how": [
-              "Run the Call & Response script — the grid shows play/rest bars.",
-              "The rest bars are the drill: count through them, plan the answer phrase.",
-              "Make phrase 2 answer phrase 1: same rhythm/different notes, or same notes/different ending."
+              "Press Start. When the screen says Listen, don’t play. Hum the lick.",
+              "When it says Copy it, play back what you remember. Get the rhythm right first, then the notes. Most licks sit around fret 5.",
+              "The second chorus repeats the same licks, so fix what you missed.",
+              "In the third chorus, answer each lick with your own: same rhythm, different ending.",
+              "Still stuck after two choruses? Press L to see the tab, learn the lick, then hide it."
             ],
-            "doneWhen": "Resting feels intentional, not like waiting.",
+            "doneWhen": "With the tab hidden, you copy most licks in a new set by the second chorus.",
+            "trainerLink": "/blues?form=standard&key=A&bpm=70&script=echo&drill=p4-echo"
+          },
+          {
+            "id": "p4-call-response",
+            "title": "Play two bars, rest two bars",
+            "improves": "Leaving space, so each phrase has a start and an end.",
+            "goal": "A short phrase for two bars, then silence for two bars.",
+            "how": [
+              "Press Start. The chart shows which bars to play and which to rest.",
+              "In the first chorus, use only three neighbouring notes, such as frets 5 and 7 on the G string and fret 5 on the B string. Make the rhythm interesting.",
+              "In the rest bars, count “1-2-3-4, 2-2-3-4” and decide what comes next. Don’t noodle.",
+              "Make the next phrase answer the last one: keep the rhythm and change the notes, or keep the notes and change the ending."
+            ],
+            "doneWhen": "You play a whole chorus without filling the rests, and each phrase answers the one before.",
             "trainerLink": "/blues?form=standard&key=A&bpm=80&script=phrasing&drill=p4-call-response"
           },
           {
             "id": "p4-bends",
-            "title": "Bend & vibrato accuracy",
-            "goal": "Bends land in tune; vibrato is a choice, not a reflex.",
-            "how": [
-              "Fret the target note first, then bend from a step below and match the pitch by ear.",
-              "The money bends: ♭3→3 (on the I chord), 4→5, and the ♭5 quarter-bend.",
-              "Same lick 3 times: wide-slow vibrato, narrow-fast, none. All three should be deliberate."
+            "title": "Bend in tune, and control your vibrato",
+            "improves": "Bends that reach the right pitch, and vibrato you choose to add.",
+            "goal": "Three bends, each checked against the real note first.",
+            "tabs": [
+              {
+                "title": "Half step, C to C#",
+                "tab": "G |6-----5b6---|"
+              },
+              {
+                "title": "Whole step, D to E",
+                "tab": "G |9-----7b9---|"
+              },
+              {
+                "title": "Whole step, G to A",
+                "tab": "B |10----8b10--|"
+              }
             ],
-            "doneWhen": "A recorded take of your bends sounds in tune to you on playback.",
-            "trainerLink": "/blues?form=standard&key=A&bpm=70&overlay=bb-box&drill=p4-bends"
+            "how": [
+              "With the band stopped, take one bend at a time. Play the target fret and listen. Then play the lower fret and bend until it sounds the same. Do each 10 times, pushing with two or three fingers.",
+              "Press Start. The trainer repeats four bars of A7. Play one bend per bar, on beat 1, and hold it.",
+              "Now hold the A at fret 10 of the B string and add vibrato: rock your wrist, as if turning a doorknob, so the pitch wavers evenly. Do it wide and slow, then narrow and fast, then not at all.",
+              "Record a minute on your phone and listen back. Which bends fall short? Can you hear three different vibratos?"
+            ],
+            "doneWhen": "On a recording, your bends match the target notes and the three vibratos sound different.",
+            "cue": "One bend per bar, held. Does it reach the target?",
+            "trainerLink": "/blues?form=standard&key=A&bpm=70&overlay=minor-pent&loop=1-4&drill=p4-bends"
           },
           {
             "id": "p4-turnarounds",
-            "title": "Turnarounds, intros, endings",
-            "goal": "Three stock turnarounds + the standard intro and ending.",
-            "how": [
-              "Learn the descending-6ths turnaround (bars 11–12) in E and A.",
-              "Intro \"from the five\": start the tune at bar 9 (V–IV–I–V). This is THE jam count-in — the trainer's Intro setting plays it for you.",
-              "Ending: bar 12 walk-up to the ♭9 chord hit... or just the classic unison ending lick."
+            "title": "Start and end a blues",
+            "improves": "Beginning and finishing a song together with a band.",
+            "goal": "A turnaround (the last two bars, which lead back to bar 1), a four-bar intro and an ending.",
+            "tabs": [
+              {
+                "title": "E, bar 11",
+                "tab": "   1  2  3  4\ne |4--3--2--0--|\nB |------------|\nG |4--3--2--1--|"
+              },
+              {
+                "title": "A, bar 11",
+                "tab": "   1  2  3  4\ne |9--8--7--5--|\nB |------------|\nG |9--8--7--6--|"
+              },
+              {
+                "title": "F9, slide to E9",
+                "tab": "e |x--|\nB |8--|\nG |8--|\nD |7--|\nA |8--|\nE |x--|"
+              },
+              {
+                "title": "B♭9, slide to A9",
+                "tab": "e |x--|\nB |6--|\nG |5--|\nD |6--|\nA |5--|\nE |x--|"
+              }
             ],
-            "doneWhen": "You can start and end a tune cold, on cue, in E and A.",
+            "how": [
+              "Learn the turnaround for bar 11 in E: two strings at a time, one pair per beat, moving down the neck. Play B7 in bar 12.",
+              "Set Loop to Bars 11–12 and repeat it until it’s smooth.",
+              "Set Loop to Whole form. The trainer starts with an intro “from the five”: bars 9–12 first, then the song from bar 1. Players at jams call for this by name.",
+              "Practise an ending. Play B7 for beats 1–3 of bar 12 and F9 on beat 4. Slide the shape down one fret so E9 lands on the next beat 1, and let it ring. Then press Stop.",
+              "Do the same in A. The turnaround is the same shape five frets higher, with E7 in bar 12. The ending is B♭9 sliding down to A9."
+            ],
+            "doneWhen": "In both E and A, you can play the intro, one chorus and the ending without stopping.",
+            "cue": "Bar 11: the turnaround. Bar 12: B7, back to the top.",
             "trainerLink": "/blues?form=standard&key=E&bpm=80&overlay=chord-tones&intro=five&drill=p4-turnarounds"
           }
         ]
@@ -319,42 +543,50 @@
         "id": "p5",
         "name": "Open-Mic Ready",
         "weeks": "Weeks 14+",
-        "focus": "Repertoire, stamina, and performing",
-        "why": "A jam isn't a practice room. Songs have intros and endings, solos have to build, and you have to keep going when you fumble. The Band Rotation script simulates trading parts with a playing partner; the repertoire below is what actually gets called at blues jams. Rule of thumb: you're ready when you can play a full song start-to-finish three times in a row without stopping.",
+        "focus": "Play whole songs from start to finish, mistakes included.",
+        "why": "On stage you can’t stop and fix things. These drills put the parts together: rhythm, solos and bass lines, one after another, in real songs.",
         "drills": [
           {
             "id": "p5-band-rotation",
-            "title": "Band Rotation script, full songs",
-            "goal": "Comp → solo → solo → bass, seamlessly, for a full 6-minute \"song\".",
+            "title": "Play a full six-minute song",
+            "improves": "Recovering from mistakes, and moving between parts without stopping.",
+            "goal": "Rhythm for one chorus, solo for two, bass line for one. Then again.",
             "how": [
-              "Run the Band Rotation script and treat each cycle as one song.",
-              "No stopping for mistakes — recover in time, like on stage.",
-              "Do it standing up, guitar at strap height. It genuinely changes your playing."
+              "Press Start. The trainer tells you which part is yours each chorus, and the band stops playing that part.",
+              "Rhythm chorus: the Phase 1 shuffle on E7 and A7, with a plain B7 chord in bars 9 and 12. Keep it quiet.",
+              "Solo choruses: start with a few low notes and plenty of space. Build in the second chorus.",
+              "Bass chorus: the boogie line from Phase 2.",
+              "Go through all four parts three times, about six minutes. If you make a mistake, keep going. Play standing up, with a strap."
             ],
-            "doneWhen": "Three full songs back-to-back, standing, no restarts.",
+            "doneWhen": "Three six-minute songs in one session, standing, without stopping.",
             "trainerLink": "/blues?form=quick-change&key=E&bpm=100&script=band&drill=p5-band-rotation"
           },
           {
             "id": "p5-repertoire",
-            "title": "Build the 6-song set",
-            "goal": "Six jam standards you can play in their original keys from memory.",
+            "title": "Learn six songs",
+            "improves": "Having songs ready when someone asks what you want to play.",
+            "goal": "Six songs from the table on this page, each in the key listed.",
             "how": [
-              "Pick from the repertoire table on this page — cover both shuffle and slow blues.",
-              "For each: intro, head/melody or signature riff, 2 solo choruses, ending.",
-              "Record yourself playing each one over a looper; listen back a day later."
+              "Pick six, with at least one slow blues, one minor blues and the 8-bar.",
+              "Take one song at a time. Listen to the recording and write down how it starts and how it ends.",
+              "Press Practice next to the song to set up the trainer. Learn the rhythm part first, then the main riff or melody.",
+              "Play it from start to finish: intro, rhythm, two solo choruses, ending.",
+              "Record it on your phone, listen the next day and pick one thing to fix."
             ],
-            "doneWhen": "All six from memory, including starts and endings."
+            "doneWhen": "You can play all six from memory, including the starts and endings."
           },
           {
             "id": "p5-duo",
-            "title": "Duo protocol with a playing partner",
-            "goal": "A shared playbook so rare practice time counts.",
+            "title": "Prepare three songs with a partner",
+            "improves": "Swapping solos and ending together without talking.",
+            "goal": "Three agreed songs with another guitarist, taking turns to solo.",
             "how": [
-              "Agree on 3 songs, keys, and who starts. Write it down, share it.",
-              "Practice the handoff signal (nod, or \"watch me\") for trading solos.",
-              "Between meetups: you each practice both roles with the Band Rotation script, so together-time is only about the handoffs."
+              "Agree on three songs, their keys and who starts each one. Write it down.",
+              "Pick a signal for “your solo” and one for “last chorus”, such as a nod and a raised guitar neck.",
+              "Between meetings, each practise both parts with the six-minute song drill.",
+              "When you meet, spend the time on the swaps and endings."
             ],
-            "doneWhen": "One full run-through of your 3-song mini-set together without talking."
+            "doneWhen": "You play all three songs in a row without speaking."
           }
         ]
       }
@@ -364,12 +596,12 @@
         "title": "Pride and Joy",
         "artist": "Stevie Ray Vaughan",
         "key": "E",
-        "form": "Quick change",
+        "form": "Standard 12-bar",
         "feel": "Texas shuffle",
         "bpm": 120,
-        "note": "The open-mic litmus test. Signature top-string rake pattern.",
+        "note": "The open-mic litmus test. Signature top-string rake pattern. The record sounds in E♭ (tuned down a half step).",
         "trainer": {
-          "form": "quick-change",
+          "form": "standard",
           "drums": "shuffle"
         }
       },
@@ -391,12 +623,13 @@
         "artist": "B.B. King",
         "key": "Bm",
         "form": "Minor blues",
-        "feel": "Slow 12/8",
-        "bpm": 85,
+        "feel": "Straight 8ths",
+        "bpm": 90,
         "note": "THE minor blues. String bends must sing.",
         "trainer": {
           "form": "minor",
-          "drums": "twelve8"
+          "drums": "straight",
+          "feel": "straight"
         }
       },
       {
@@ -416,12 +649,12 @@
         "title": "Stormy Monday",
         "artist": "T-Bone Walker / Allmans",
         "key": "G",
-        "form": "Jazz blues (Allman changes)",
+        "form": "Stormy Monday changes",
         "feel": "Slow",
         "bpm": 65,
         "note": "Slow blues showcase. 9th chords everywhere.",
         "trainer": {
-          "form": "jazz",
+          "form": "stormy",
           "drums": "twelve8"
         }
       },
@@ -429,12 +662,12 @@
         "title": "Red House",
         "artist": "Jimi Hendrix",
         "key": "B",
-        "form": "Standard 12-bar",
+        "form": "Quick change",
         "feel": "Slow 12/8",
         "bpm": 70,
-        "note": "Slow blues in an awkward key — great ear training.",
+        "note": "Slow blues in an awkward key — great ear training. The record sounds in B♭ (tuned down a half step).",
         "trainer": {
-          "form": "standard",
+          "form": "quick-change",
           "drums": "twelve8"
         }
       },
@@ -442,12 +675,12 @@
         "title": "Crossroads",
         "artist": "Robert Johnson / Cream",
         "key": "A",
-        "form": "Quick change",
+        "form": "Standard 12-bar",
         "feel": "Driving straight-ish",
         "bpm": 130,
         "note": "Uptempo stamina test. Double-stop vocabulary.",
         "trainer": {
-          "form": "quick-change",
+          "form": "standard",
           "drums": "straight",
           "feel": "straight"
         }
@@ -475,6 +708,174 @@
       "If you get lost, play roots on beat 1 quietly until bar 1 comes around — nobody will notice.",
       "Tune between songs, never during. Bring a clip-on tuner.",
       "Talk to the host early, tell them what you play, and if you're a duo. Jams slot duos in easily."
+    ],
+    "licks": [
+      {
+        "id": "home",
+        "name": "Home base",
+        "over": [
+          "I7 I7",
+          "I7 IV7",
+          "i7 i7"
+        ],
+        "notes": "1.1 4/7, 1.1& 3/5, 1.2 3/7, 1.2& 3/5, 1.3 4/7~"
+      },
+      {
+        "id": "curl",
+        "name": "Curl up to the 3rd",
+        "over": [
+          "I7 I7",
+          "I7 IV7"
+        ],
+        "notes": "1.1 3/5b1, 1.1& 2/5, 1.2 1/5, 1.3& 2/8, 1.4 2/5, 2.1 4/7~"
+      },
+      {
+        "id": "cry",
+        "name": "The big bend",
+        "over": [
+          "I7 I7",
+          "I7 IV7",
+          "i7 i7"
+        ],
+        "notes": "1.1 3/7b2, 1.2 2/5, 1.2& 1/5, 1.3 2/8, 1.3& 2/5, 1.4 3/7, 1.4& 3/5, 2.1 4/7~"
+      },
+      {
+        "id": "sweet",
+        "name": "Sweet side",
+        "over": [
+          "I7 I7",
+          "I7 IV7"
+        ],
+        "notes": "1.1 2/5, 1.1& 2/7, 1.2 1/5, 1.3& 1/7, 1.4 1/5~"
+      },
+      {
+        "id": "iv-land",
+        "name": "Land on the IV",
+        "over": [
+          "IV7 IV7"
+        ],
+        "notes": "1.1 4/4, 1.1& 4/7, 1.2 3/5, 1.3 3/7, 1.4 3/5, 2.1 3/7~"
+      },
+      {
+        "id": "iv-fall",
+        "name": "3rd down to 3rd",
+        "over": [
+          "IV7 IV7"
+        ],
+        "notes": "1.1 2/7~, 1.3 3/7, 1.3& 3/5, 1.4 4/7, 2.1 4/4~"
+      },
+      {
+        "id": "iv-high",
+        "name": "Start on the ♭7",
+        "over": [
+          "IV7 IV7"
+        ],
+        "notes": "1.1 1/8, 1.1& 1/5, 1.2 2/8, 1.3 2/7, 1.4 1/5, 2.1 3/7~"
+      },
+      {
+        "id": "v-thirds",
+        "name": "3rd of the V, 3rd of the IV",
+        "over": [
+          "V7 IV7"
+        ],
+        "notes": "1.1 2/9~, 1.2& 2/5, 1.3 3/7, 1.4 2/5, 2.1 2/7~"
+      },
+      {
+        "id": "v-arp",
+        "name": "Climb the V",
+        "over": [
+          "V7 IV7"
+        ],
+        "notes": "1.1 5/7, 1.1& 4/6, 1.2 4/9, 1.3 3/7, 1.4 3/5, 2.1 4/7~"
+      },
+      {
+        "id": "v-bend",
+        "name": "Bend into the V",
+        "over": [
+          "V7 IV7"
+        ],
+        "notes": "1.1 3/7b2, 1.2 2/5, 1.2& 2/8, 1.3 2/5, 1.4 3/7, 1.4& 3/5, 2.1 4/7~"
+      },
+      {
+        "id": "eight-third",
+        "name": "Catch the early V",
+        "over": [
+          "I7 V7"
+        ],
+        "notes": "1.1 3/5b1, 1.1& 2/5, 1.2 1/5, 1.3& 2/7, 1.4 2/5, 2.1 2/9~"
+      },
+      {
+        "id": "eight-walk",
+        "name": "Walk to the V",
+        "over": [
+          "I7 V7"
+        ],
+        "notes": "1.1 4/7, 1.1& 3/6, 1.2 2/5, 1.3 2/7, 1.3& 2/5, 2.1 1/7~"
+      },
+      {
+        "id": "min-six",
+        "name": "The 6 over minor",
+        "over": [
+          "i7 i7"
+        ],
+        "notes": "1.1 2/5, 1.1& 2/7, 1.2 2/8, 1.3 2/5, 1.4 3/7, 1.4& 3/5, 2.1 4/7~"
+      },
+      {
+        "id": "min-iv",
+        "name": "♭3 of the iv",
+        "over": [
+          "iv7 iv7"
+        ],
+        "notes": "1.1 2/6~, 1.2 1/5, 1.2& 1/8, 1.3 1/5, 1.4 2/6, 2.1 3/7~"
+      },
+      {
+        "id": "min-iv-fall",
+        "name": "Fall through the iv",
+        "over": [
+          "iv7 iv7"
+        ],
+        "notes": "1.1 1/8, 1.1& 1/5, 1.2 2/6, 1.3 3/7, 1.4 3/5, 2.1 4/7~"
+      },
+      {
+        "id": "min-six-five",
+        "name": "♭VI to the V",
+        "over": [
+          "♭VI7 V7"
+        ],
+        "notes": "1.1 3/8, 1.1& 2/6, 1.2 1/5, 1.3 1/8, 1.4 1/5, 2.1 2/9~"
+      },
+      {
+        "id": "min-six-lean",
+        "name": "Lean on the 5th",
+        "over": [
+          "♭VI7 V7"
+        ],
+        "notes": "1.1 1/8, 1.1& 1/5, 1.2 2/6, 1.3 3/5, 1.4 2/6, 2.1 2/5~"
+      },
+      {
+        "id": "dim-climb",
+        "name": "Up into the diminished",
+        "over": [
+          "IV7 #IV°7"
+        ],
+        "notes": "1.1 4/4, 1.1& 4/7, 1.2 3/5, 1.3 3/7, 2.1 3/8~"
+      },
+      {
+        "id": "two-five",
+        "name": "ii to V",
+        "over": [
+          "ii7 V7"
+        ],
+        "notes": "1.1 4/9, 1.1& 3/7, 1.2 2/7, 1.3 1/5, 1.4 2/7, 2.1 2/9~"
+      },
+      {
+        "id": "two-four",
+        "name": "ii to minor iv",
+        "over": [
+          "ii7 iv7"
+        ],
+        "notes": "1.1 4/9, 1.1& 3/7, 1.2 2/7, 1.3 1/5, 1.4 2/7, 2.1 2/6~"
+      }
     ]
   }
 }

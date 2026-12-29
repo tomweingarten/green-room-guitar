@@ -36,9 +36,14 @@ export interface TrainerSettings {
     neckStart: number | null // null = the key's home position
     chart: ChartDisplay
     intro: IntroMode
+    countIn: number // beats: 4, or 8 to get your hands back on the guitar
     rampStep: number // BPM added per ramp step; 0 = off
     rampEvery: number // choruses per step
     rampMax: number
+    loop: string // 'all', or 1-based bars like '4-5'
+    fade: boolean // each chorus shows less of the neck, then none of it
+    guideVolume: number // the echo guitar
+    lickSet: number // which set of echo licks you're on
 }
 
 export const DEFAULT_SETTINGS: TrainerSettings = {
@@ -62,9 +67,14 @@ export const DEFAULT_SETTINGS: TrainerSettings = {
     neckStart: null,
     chart: 'chords',
     intro: 'none',
+    countIn: 8,
     rampStep: 0,
     rampEvery: 1,
     rampMax: 120,
+    loop: 'all',
+    fade: false,
+    guideVolume: 0.8,
+    lickSet: 0,
 }
 
 const STORAGE_KEY = 'blues-trainer-settings'
@@ -97,7 +107,8 @@ function sanitize(raw: Partial<Record<keyof TrainerSettings, unknown>>): Partial
     else if (num(raw.neckStart, 0, 16) != null) out.neckStart = raw.neckStart as number
     if (oneOf(raw.chart, ['chords', 'numerals', 'blind'] as const)) out.chart = raw.chart
     if (oneOf(raw.intro, ['none', 'five'] as const)) out.intro = raw.intro
-    for (const k of ['clickVolume', 'drumVolume', 'bassVolume', 'keysVolume'] as const) {
+    if (raw.countIn === 4 || raw.countIn === 8) out.countIn = raw.countIn
+    for (const k of ['clickVolume', 'drumVolume', 'bassVolume', 'keysVolume', 'guideVolume'] as const) {
         const v = num(raw[k], 0, 1)
         if (v != null) out[k] = v
     }
@@ -110,6 +121,10 @@ function sanitize(raw: Partial<Record<keyof TrainerSettings, unknown>>): Partial
     if (every != null) out.rampEvery = every
     const max = num(raw.rampMax, BPM_MIN, BPM_MAX)
     if (max != null) out.rampMax = max
+    if (typeof raw.loop === 'string' && /^(all|\d{1,2}-\d{1,2})$/.test(raw.loop)) out.loop = raw.loop
+    if (typeof raw.fade === 'boolean') out.fade = raw.fade
+    const set = num(raw.lickSet, 0, 9999)
+    if (set != null) out.lickSet = Math.round(set)
     return out
 }
 
@@ -119,6 +134,22 @@ export function loadSettings(): TrainerSettings {
         if (raw) return { ...DEFAULT_SETTINGS, ...sanitize(JSON.parse(raw)) }
     } catch { /* fall through to defaults */ }
     return { ...DEFAULT_SETTINGS }
+}
+
+// Blind mode is a drill of its own, so it doesn't carry over into a link.
+export function withLink(base: TrainerSettings, link: LinkParams): TrainerSettings {
+    const chart = link.hasParams && base.chart === 'blind' ? 'chords' : base.chart
+    const namesTune = link.settings.key !== undefined || link.settings.formId !== undefined
+    const drums = namesTune && base.drums !== 'off' ? (link.settings.feel === 'straight' ? 'straight' : 'shuffle') : base.drums
+    return { ...base, chart, drums, ...link.settings }
+}
+
+// 'all' or '4-5' → the bars the engine repeats. Null when it doesn't fit the form.
+export function loopBars(loop: string, formLength: number): [start: number, bars: number] | null {
+    const m = /^(\d+)-(\d+)$/.exec(loop)
+    if (!m) return null
+    const [from, to] = [Number(m[1]), Number(m[2])]
+    return from >= 1 && to >= from && to <= formLength ? [from - 1, to - from + 1] : null
 }
 
 export function saveSettings(s: TrainerSettings) {
@@ -136,8 +167,10 @@ export interface LinkParams {
 
 // Parse /blues?key=A&form=quick-change&bpm=90&feel=shuffle&click=2and4&drums=...
 //   &overlay=bass-line&script=looper&voicing=e-shape&intro=five&drill=p2-boogie
-// Only fields present in the link are returned, so a drill link keeps your
-// mix, neck view, etc.
+//   &loop=1-4&fade=1
+// A link that names a tune (key or form) also clears what would change the
+// drill behind your back: a leftover straight feel, speed ramp, loop or neck
+// position. Your mix, voicings and chart style stay as you left them.
 export function parseLink(sp: URLSearchParams): LinkParams {
     const raw: Record<string, unknown> = {}
     const get = (k: string) => sp.get(k) ?? undefined
@@ -150,14 +183,22 @@ export function parseLink(sp: URLSearchParams): LinkParams {
     raw.voicing = get('voicing')
     raw.overlay = get('overlay')
     raw.intro = get('intro')
+    raw.loop = get('loop')
+    if (sp.has('fade')) raw.fade = sp.get('fade') === '1'
     const settings = sanitize(raw)
 
     const s = sp.get('script')
     const script = s && PRACTICE_SCRIPTS.find(x => x.id === s)
     // A coach script drives the overlay from its first chorus.
     if (script) settings.overlay = script.choruses[0].overlay
-    // A drill link that names a form/key but no intro means "from the top".
-    if ((settings.formId || settings.key) && !settings.intro) settings.intro = 'none'
+    if (settings.formId || settings.key) {
+        settings.intro ??= 'none'
+        settings.feel ??= 'shuffle'
+        settings.loop ??= 'all'
+        settings.fade ??= false
+        settings.rampStep = 0
+        settings.neckStart = null
+    }
 
     const hasParams = [...sp.keys()].some(k => k !== 'session')
     return { settings, scriptId: script ? script.id : 'off', drillId: sp.get('drill') ?? undefined, hasParams }

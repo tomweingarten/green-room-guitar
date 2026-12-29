@@ -47,7 +47,7 @@ function ChordDiagram({ shape, title, size = 'md', highlighted = false }: Props)
                     {title}
                 </div>
             )}
-            <svg width={dims.w + gutter} height={dims.h} style={{ display: 'block', margin: '0 auto' }}>
+            <svg width={dims.w + gutter} height={dims.h} viewBox={`0 0 ${dims.w + gutter} ${dims.h}`} style={{ display: 'block', margin: '0 auto' }}>
                 {/* Top-of-board indicator: nut (thick bar) or fret number label */}
                 {showNut ? (
                     <line
@@ -135,15 +135,15 @@ function ChordDiagram({ shape, title, size = 'md', highlighted = false }: Props)
                                 cx={cx}
                                 cy={cy}
                                 r={dims.dot}
-                                fill={isRoot ? 'var(--color-accent-gold)' : 'var(--color-text-primary)'}
-                                stroke={isRoot ? 'var(--color-accent-gold)' : 'var(--color-text-primary)'}
+                                fill={isRoot ? 'var(--color-note-root)' : 'var(--color-text-primary)'}
+                                stroke={isRoot ? 'var(--color-note-root)' : 'var(--color-text-primary)'}
                             />
                             {size !== 'sm' && (
                                 <text
                                     x={cx}
                                     y={cy + dims.font / 3}
                                     fontSize={dims.font - 2}
-                                    fill={isRoot ? '#111' : 'var(--color-bg-primary)'}
+                                    fill={isRoot ? 'var(--color-note-text)' : 'var(--color-bg-primary)'}
                                     textAnchor="middle"
                                     fontWeight={700}
                                 >

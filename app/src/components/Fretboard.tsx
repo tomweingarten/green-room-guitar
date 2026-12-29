@@ -12,6 +12,8 @@ interface FretboardProps {
     accentIntervals?: number[]
     // When set, scale tones outside this set are drawn small and dim.
     emphasisIntervals?: number[]
+    // Ringed: where this note of the next chord will be.
+    previewNote?: string
     size?: 'md' | 'lg'
 }
 
@@ -31,6 +33,7 @@ function Fretboard({
     fretRange,
     accentIntervals = [],
     emphasisIntervals,
+    previewNote,
     size = 'md',
 }: FretboardProps) {
     const rootIndex = notes.indexOf(rootNote)
@@ -173,18 +176,24 @@ function Fretboard({
                         const interval = intervalOf(stringNote, fret)
                         const inScale = scaleIntervals.includes(interval)
                         const inCompare = compareIntervals.includes(interval)
-                        if (!inScale && !inCompare) return null
+                        const preview = notes[(notes.indexOf(stringNote) + fret) % 12] === previewNote
+                        if (!inScale && !inCompare && !preview) return null
+                        const ring = preview && (
+                            <circle cx={xFor(fret)} cy={top + stringIdx * stringSpacing} r={rRoot + 2} fill="none"
+                                stroke="var(--color-accent-teal)" strokeWidth={2.5} strokeDasharray="4 3" />
+                        )
+                        if (!inScale && !inCompare) return <g key={`note-${stringIdx}-${fret}`}>{ring}</g>
 
                         const root = interval === 0
-                        const accent = !root && accentIntervals.includes(interval)
+                        const accent = accentIntervals.includes(interval)
                         const dim = !!emphasisIntervals && !root && !accent && !emphasisIntervals.includes(interval)
 
                         let fill = 'var(--color-note-scale)'
                         let textFill = 'var(--color-note-text)'
-                        if (root) fill = 'var(--color-note-root)'
+                        if (root && !accent) fill = 'var(--color-note-root)'
                         else if (accent) {
                             fill = 'var(--color-accent-teal)'
-                            textFill = '#04211d'
+                            textFill = 'var(--color-note-text)'
                         } else if (inCompare && !inScale) fill = 'var(--color-note-extra)'
 
                         const cx = xFor(fret)
@@ -196,6 +205,7 @@ function Fretboard({
 
                         return (
                             <g key={`note-${stringIdx}-${fret}`} opacity={dim ? 0.45 : 1}>
+                                {ring}
                                 <circle cx={cx} cy={cy} r={r} fill={fill} opacity={0.95} />
                                 <text
                                     x={cx}

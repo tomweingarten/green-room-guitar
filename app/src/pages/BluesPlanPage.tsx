@@ -1,3 +1,4 @@
+import DrillGuide from '../components/DrillGuide'
 import { useState, useEffect, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -58,6 +59,7 @@ function BluesPlanPage() {
 
     const allDrills = TRAINING_PLAN.flatMap(p => p.drills)
     const doneCount = allDrills.filter(d => done[d.id]).length
+    const nextDrill = allDrills.find(d => !done[d.id])
     const currentPhase = TRAINING_PLAN.find(p => p.drills.some(d => !done[d.id]))
 
     // Only the phase you're on starts open; the rest are one click away.
@@ -75,7 +77,7 @@ function BluesPlanPage() {
     const drillTempos = useMemo(() => tempoByDrill(log), [log])
     const recent = useMemo(() => recentEntries(log, 8), [log])
     const [activeSession, setActiveSession] = useState(loadActiveSession)
-    const todaySession = useMemo(() => buildTodaySession(done, length), [done, length])
+    const todaySession = useMemo(() => buildTodaySession(done, length, log), [done, length, log])
 
     const startSession = () => {
         if (!activeSession) saveActiveSession(todaySession)
@@ -97,7 +99,6 @@ function BluesPlanPage() {
         <div className="animate-fade-in">
             <div className="page-header">
                 <h1>Blues Training Plan</h1>
-                <p>From solid pentatonics to open-mic ready — one phase at a time.</p>
             </div>
 
             {/* Today's session + practice stats */}
@@ -137,7 +138,7 @@ function BluesPlanPage() {
                     </div>
                     <div style={{ display: 'flex', gap: '24px', alignItems: 'center', flexWrap: 'wrap' }}>
                         <div style={{ textAlign: 'center' }}>
-                            <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text-accent)' }}>
+                            <div style={{ fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text-accent)' }}>
                                 {streak.days > 0 ? `🔥 ${streak.days}` : '—'}
                             </div>
                             <div style={labelStyle as React.CSSProperties}>
@@ -145,7 +146,7 @@ function BluesPlanPage() {
                             </div>
                         </div>
                         <div style={{ textAlign: 'center' }}>
-                            <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text-accent)' }}>
+                            <div style={{ fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text-accent)' }}>
                                 {weekMinutes}
                             </div>
                             <div style={labelStyle as React.CSSProperties}>min this week</div>
@@ -180,9 +181,9 @@ function BluesPlanPage() {
                     }} />
                 </div>
                 <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', marginTop: '12px', marginBottom: 0, lineHeight: 1.6 }}>
-                    Aim for 3–4 sessions a week, 20–40 minutes each: a few minutes of the previous phase as warm-up,
-                    then one drill from the current phase. The phases overlap on purpose — keep comping and bass lines
-                    alive while you work on soloing. Weeks are a guide, not a deadline; "done when" is the real gate.
+                    Aim for 3 or 4 sessions a week. Start session picks the drills for you: an earlier drill to keep
+                    fresh, one from this phase, some licks by ear, then free play. Tick a drill when you meet its
+                    “Done when”. The weeks are only a guide.
                 </p>
             </div>
 
@@ -224,7 +225,7 @@ function BluesPlanPage() {
                                 {phase.weeks} · {phaseDone}/{phase.drills.length} {isOpen ? '▾' : '▸'}
                             </span>
                         </button>
-                        <div style={{ ...labelStyle, margin: '6px 0 0' }}>{phase.focus}</div>
+                        <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-primary)', margin: '6px 0 0' }}>{phase.focus}</div>
                         {isOpen && (<>
                         <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: '8px 0 16px' }}>
                             {phase.why}
@@ -286,15 +287,7 @@ function BluesPlanPage() {
                                             </Link>
                                         )}
                                     </div>
-                                    <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', margin: '4px 0 8px' }}>
-                                        {drill.goal}
-                                    </div>
-                                    <ul style={{ margin: '0 0 8px', paddingLeft: '18px', fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.55 }}>
-                                        {drill.how.map((step, i) => <li key={i}>{step}</li>)}
-                                    </ul>
-                                    <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
-                                        <strong style={{ color: 'var(--color-text-secondary)' }}>Done when:</strong> {drill.doneWhen}
-                                    </div>
+                                    <DrillGuide guide={drill} fold open={drill === nextDrill} />
                                 </div>
                             </div>
                         ))}

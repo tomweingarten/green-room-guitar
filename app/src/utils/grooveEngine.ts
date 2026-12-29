@@ -40,6 +40,16 @@ export interface PartMute {
     keys: boolean
 }
 
+// One note of a lick, timed from the start of its bar.
+export interface GuideNote {
+    beat: number // 0..3
+    sub: 0 | 1 | 2 // triplet subdivision: 2 = the swung "&"
+    midi: number
+    beats: number // how long it rings
+    bend?: number // semitones, bent up from `midi`
+    vibrato?: boolean
+}
+
 export interface GrooveSettings {
     bpm: number
     feel: Feel
@@ -54,6 +64,10 @@ export interface GrooveSettings {
     leadInBeats: number
     introBars: number // play the last N bars as an intro before bar 1 (0 = none)
     partMutes: PartMute[] // per chorus, cycled; empty = full band
+    loop: [start: number, bars: number] | null // repeat only these bars
+    guide: (chorus: number, bar: number) => GuideNote[] // the lick the band's guitarist plays in this bar
+    guideVolume: number // 0..1
+    ramp: { step: number; every: number; max: number } | null // speed trainer
 }
 
 export interface GroovePosition {
@@ -61,6 +75,7 @@ export interface GroovePosition {
     bar: number
     beat: number
     chorus: number // -1 during the intro
+    bpm: number // the speed trainer changes it at the top of a chorus
 }
 
 type Hit = [beat: number, sub: number, vel: number]
@@ -160,10 +175,15 @@ function makeTimer(onTick: () => void): { start(): void; stop(): void; dispose()
 export class GrooveEngine {
     private ctx: AudioContext
     private noise: AudioBuffer
-    private master: GainNode
-    private clickBus: GainNode
-    private bassBus: GainNode
-    private keysBus: GainNode
+    private limiter: DynamicsCompressorNode
+    // Rebuilt for every run, so stopping can silence notes that are already
+    // scheduled (an organ pad lasts a whole bar).
+    private master!: GainNode
+    private clickBus!: GainNode
+    private bassBus!: GainNode
+    private keysBus!: GainNode
+    private guideBus!: GainNode
+    private plucks = new Map<number, AudioBuffer>()
     private timer: ReturnType<typeof makeTimer>
     private ticking = false
     private tick = 0
@@ -188,14 +208,25 @@ export class GrooveEngine {
         limiter.attack.value = 0.003
         limiter.release.value = 0.15
         limiter.connect(this.ctx.destination)
+        this.limiter = limiter
+        this.openMixer()
+        this.timer = makeTimer(() => this.schedule())
+    }
+
+    private openMixer() {
         this.master = this.ctx.createGain()
         this.master.gain.value = 0.8
-        this.master.connect(limiter)
-
+        this.master.connect(this.limiter)
         this.clickBus = this.bus()
         this.bassBus = this.bus()
         this.keysBus = this.bus()
-        this.timer = makeTimer(() => this.schedule())
+        this.guideBus = this.bus()
+    }
+
+    private closeMixer() {
+        const old = this.master
+        old.gain.setTargetAtTime(0, this.ctx.currentTime, 0.015)
+        window.setTimeout(() => old.disconnect(), 150)
     }
 
     private bus() {
@@ -207,7 +238,9 @@ export class GrooveEngine {
     start(settings: GrooveSettings, onPosition: (p: GroovePosition) => void) {
         this.stop()
         this.settings = { ...settings }
-        this.applyMix()
+        this.closeMixer()
+        this.openMixer()
+        this.applyMix(true)
         this.onPosition = onPosition
         this.running = true
         // Don't schedule against a suspended context — its clock is frozen.
@@ -220,7 +253,7 @@ export class GrooveEngine {
             this.timer.start()
         }
         if (this.ctx.state === 'running') begin()
-        else this.ctx.resume().then(begin, begin)
+        else this.ctx.resume().then(begin, () => this.stop())
     }
 
     update(partial: Partial<GrooveSettings>) {
@@ -230,6 +263,7 @@ export class GrooveEngine {
     }
 
     stop() {
+        if (this.running) this.closeMixer()
         this.running = false
         this.ticking = false
         this.timer.stop()
@@ -243,12 +277,18 @@ export class GrooveEngine {
         this.ctx.close().catch(() => {})
     }
 
-    private applyMix() {
+    private applyMix(now = false) {
         const s = this.settings
         const t = this.ctx.currentTime
-        this.clickBus.gain.setTargetAtTime(s.clickVolume, t, 0.02)
-        this.bassBus.gain.setTargetAtTime(s.bassVolume * 0.3, t, 0.02)
-        this.keysBus.gain.setTargetAtTime(s.keys === 'off' ? 0 : s.keysVolume * 0.4, t, 0.02)
+        // Live changes glide; a new run starts at the right level.
+        const level = (bus: GainNode, v: number) => {
+            if (now) bus.gain.setValueAtTime(v, t)
+            else bus.gain.setTargetAtTime(v, t, 0.02)
+        }
+        level(this.clickBus, s.clickVolume)
+        level(this.bassBus, s.bassVolume * 0.3)
+        level(this.keysBus, s.keys === 'off' ? 0 : s.keysVolume * 0.4)
+        level(this.guideBus, s.guideVolume * 0.9)
     }
 
     private subs() {
@@ -256,28 +296,44 @@ export class GrooveEngine {
     }
 
     private schedule() {
+        // After the device slept, carry on from here instead of firing every missed note at once.
+        if (this.running && this.nextTime < this.ctx.currentTime - 0.25) this.nextTime = this.ctx.currentTime + 0.05
         while (this.running && this.nextTime < this.ctx.currentTime + LOOKAHEAD_S) {
+            this.applyRamp(this.tick)
             this.scheduleTick(this.tick, this.nextTime)
             this.nextTime += (60 / this.settings.bpm) / this.subs()
             this.tick++
         }
     }
 
+    // Runs with the scheduler, so the first beat of the chorus is already at the new tempo.
+    private applyRamp(tick: number) {
+        const s = this.settings
+        if (!s.ramp || s.bpm >= s.ramp.max) return
+        const ticksPerBar = 4 * this.subs()
+        const bars = s.loop?.[1] ?? s.form.length
+        const intro = s.loop ? 0 : Math.min(s.introBars, bars)
+        const t = tick - s.leadInBeats * this.subs() - intro * ticksPerBar
+        const span = bars * ticksPerBar * s.ramp.every
+        if (t > 0 && t % span === 0) this.settings = { ...s, bpm: Math.min(s.ramp.max, s.bpm + s.ramp.step) }
+    }
+
     private scheduleTick(tick: number, t: number) {
         const s = this.settings
         const subs = this.subs()
-        const bars = s.form.length
+        const loopStart = s.loop?.[0] ?? 0
+        const bars = s.loop?.[1] ?? s.form.length
         const leadTicks = s.leadInBeats * subs
         const ticksPerBar = 4 * subs
         const ticksPerForm = bars * ticksPerBar
-        const introBars = Math.min(s.introBars, bars)
+        const introBars = s.loop ? 0 : Math.min(s.introBars, bars)
         const introTicks = introBars * ticksPerBar
 
         if (tick < leadTicks) {
             if (tick % subs === 0) {
                 const beat = Math.floor(tick / subs) + 1
-                this.click(t, beat === 1 ? 'one' : 'down')
-                this.emit(t, { leadInBeat: beat, bar: 0, beat: 0, chorus: 0 })
+                this.click(t, beat % 4 === 1 ? 'one' : 'down')
+                this.emit(t, { leadInBeat: beat, bar: 0, beat: 0, chorus: 0, bpm: s.bpm })
             }
             return
         }
@@ -290,14 +346,14 @@ export class GrooveEngine {
             chorus = -1
         } else {
             const f2 = ft - introTicks
-            bar = Math.floor((f2 % ticksPerForm) / ticksPerBar)
+            bar = loopStart + Math.floor((f2 % ticksPerForm) / ticksPerBar)
             chorus = Math.floor(f2 / ticksPerForm)
         }
         const beat = Math.floor((ft % ticksPerBar) / subs)
         const sub = ft % subs
 
         if (sub === 0 && s.clickMode !== 'off') {
-            const isOne = bar === 0 && beat === 0
+            const isOne = bar === loopStart && beat === 0
             const should =
                 s.clickMode === 'all' ||
                 (s.clickMode === '2and4' && (beat === 1 || beat === 3)) ||
@@ -307,18 +363,19 @@ export class GrooveEngine {
 
         this.drums(t, bar, beat, sub)
         this.band(t, bar, beat, sub, chorus)
-        if (sub === 0) this.emit(t, { leadInBeat: 0, bar, beat, chorus })
+        if (sub === 0) this.guide(t, bar, beat, chorus)
+        if (sub === 0) this.emit(t, { leadInBeat: 0, bar, beat, chorus, bpm: s.bpm })
     }
 
     private drums(t: number, bar: number, beat: number, sub: number) {
         const s = this.settings
         const pattern = patternFor(s.drums, s.feel)
-        if (!pattern) return
+        if (!pattern || s.drumVolume <= 0) return
         const vol = s.drumVolume
         const hitVel = (hits: Hit[]) =>
             hits.find(([b, sb]) => b === beat && sb === sub)?.[2] ?? 0
 
-        const lastBar = bar === s.form.length - 1
+        const lastBar = bar === (s.loop ? s.loop[0] + s.loop[1] : s.form.length) - 1
         const fill = lastBar && beat === 3 // snare build into the top of the form
 
         const kick = hitVel(pattern.kick)
@@ -332,7 +389,7 @@ export class GrooveEngine {
         if (hat && !fill) this.hat(t, hat * vol)
 
         // Accent the top of every chorus with an open hat
-        if (bar === 0 && beat === 0 && sub === 0) {
+        if (bar === (s.loop?.[0] ?? 0) && beat === 0 && sub === 0) {
             this.hat(t, 0.9 * vol, true)
         }
     }
@@ -364,6 +421,19 @@ export class GrooveEngine {
             } else if (s.keys === 'stabs' && (beat === 1 || beat === 3)) {
                 this.organ(t, notes, beatDur * 0.3, 1, 0.006)
             }
+        }
+    }
+
+    // The lick for this bar. Scheduled a beat at a time, so "straight" feel can
+    // put the "&" halfway through the beat even though licks are written swung.
+    private guide(t: number, bar: number, beat: number, chorus: number) {
+        const s = this.settings
+        if (s.guideVolume <= 0) return
+        const beatDur = 60 / s.bpm
+        for (const n of s.guide(chorus, bar)) {
+            if (n.beat !== beat) continue
+            const frac = s.feel === 'straight' && n.sub === 2 ? 0.5 : n.sub / 3
+            this.pluck(t + frac * beatDur, n.midi, n.beats * beatDur, n.bend ?? 0, n.vibrato ?? false)
         }
     }
 
@@ -480,6 +550,68 @@ export class GrooveEngine {
         sub.start(t)
         saw.stop(end)
         sub.stop(end)
+    }
+
+    // Plucked string (Karplus–Strong), rendered once per pitch and cached.
+    private pluckBuffer(midi: number): AudioBuffer {
+        const hit = this.plucks.get(midi)
+        if (hit) return hit
+        const rate = this.ctx.sampleRate
+        const len = Math.floor(rate * 2.5)
+        const buf = this.ctx.createBuffer(1, len, rate)
+        const out = buf.getChannelData(0)
+        // The averaging filter adds half a sample of delay; the fractional
+        // remainder is made up with playbackRate in pluck().
+        const period = Math.floor(rate / mtof(midi) - 0.5)
+        let last = 0
+        for (let i = 0; i < period; i++) {
+            last = 0.5 * last + 0.5 * (Math.random() * 2 - 1) // softened pick attack
+            out[i] = last
+        }
+        const mean = out.slice(0, period).reduce((a, b) => a + b, 0) / period
+        for (let i = 0; i < period; i++) out[i] -= mean
+        for (let i = period; i < len; i++) {
+            const prev = i - period
+            out[i] = 0.996 * 0.5 * (out[prev] + (prev > 0 ? out[prev - 1] : 0))
+        }
+        const peak = out.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+        for (let i = 0; i < len; i++) out[i] /= peak
+        this.plucks.set(midi, buf)
+        return buf
+    }
+
+    private pluck(t: number, midi: number, dur: number, bend: number, vibrato: boolean) {
+        const src = this.ctx.createBufferSource()
+        src.buffer = this.pluckBuffer(midi)
+        const rate = this.ctx.sampleRate
+        const tuned = mtof(midi) * (Math.floor(rate / mtof(midi) - 0.5) + 0.5) / rate
+        src.playbackRate.setValueAtTime(tuned, t)
+        if (bend) {
+            const up = Math.min(0.14, dur * 0.4)
+            src.playbackRate.setValueAtTime(tuned, t + 0.04)
+            src.playbackRate.exponentialRampToValueAtTime(tuned * Math.pow(2, bend / 12), t + 0.04 + up)
+        }
+        const end = t + Math.min(dur, 2.2) // the rendered string is 2.5 s, less when bent up
+        const env = this.ctx.createGain()
+        env.gain.setValueAtTime(1, t)
+        env.gain.setValueAtTime(1, Math.max(t, end - 0.03))
+        env.gain.linearRampToValueAtTime(0, end)
+        src.connect(env)
+        env.connect(this.guideBus)
+        if (vibrato && dur > 0.35) {
+            const lfo = this.ctx.createOscillator()
+            lfo.frequency.value = 5.2
+            const depth = this.ctx.createGain()
+            depth.gain.setValueAtTime(0, t)
+            depth.gain.setValueAtTime(0, t + 0.2)
+            depth.gain.linearRampToValueAtTime(28, t + 0.4) // cents
+            lfo.connect(depth)
+            depth.connect(src.detune)
+            lfo.start(t)
+            lfo.stop(end)
+        }
+        src.start(t)
+        src.stop(end + 0.01)
     }
 
     // Additive organ chord with a slow Leslie-style tremolo.

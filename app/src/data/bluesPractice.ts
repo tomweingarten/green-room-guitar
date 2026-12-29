@@ -3,7 +3,7 @@
 // Scripts drive the per-chorus assignments on the Blues Trainer;
 // the plan drives the checkable curriculum on the Blues Plan page.
 
-import type { ActiveSession } from '../utils/practiceLog'
+import type { ActiveSession, LogEntry, SessionSegment } from '../utils/practiceLog'
 import { BLUES } from '../packs'
 
 export type CoachOverlay =
@@ -24,6 +24,7 @@ export interface ChorusAssignment {
     overlay: CoachOverlay
     role?: ChorusRole // the backing band drops out of the part you're playing
     callResponse?: boolean // shade alternate 2-bar groups play/rest
+    echo?: 'copy' | 'answer' // the band plays a 2-bar lick, you play the next two bars
 }
 
 export interface PracticeScript {
@@ -38,11 +39,25 @@ export interface PracticeScript {
 // Training plan
 // ---------------------------------------------------------------------------
 
-export interface Drill {
+export interface DrillTab {
+    title: string
+    tab: string // plain text tab, one string per line
+    chord?: string // while playing, shown when this chord comes round
+}
+
+// What to practise and why. Drills have one, and so does every session step.
+export interface Guide {
+    improves?: string // the skill it builds
+    goal: string // what you play
+    tabs?: DrillTab[]
+    how: string[] // steps, in order
+    doneWhen?: string
+    cue?: string // the one thing to think about, shown while playing
+}
+
+export interface Drill extends Guide {
     id: string
     title: string
-    goal: string
-    how: string[]
     doneWhen: string
     trainerLink?: string
 }
@@ -57,60 +72,118 @@ export interface Phase {
 }
 
 // ---------------------------------------------------------------------------
-// Session builder: warm-up → main drill → free play
+// Session builder: review → main drill → licks by ear → free play.
+// Mixing several things in one session, and changing the drill between
+// sessions, sticks better than one long block of the same thing.
 // ---------------------------------------------------------------------------
 
 export const SESSION_LENGTHS = [15, 30, 45] as const
 export type SessionLength = (typeof SESSION_LENGTHS)[number]
 
-// Warm-up / main / free-play minutes for each total length.
-const SESSION_SPLITS: Record<SessionLength, [number, number, number]> = {
-    15: [3, 9, 3],
-    30: [5, 20, 5],
-    45: [8, 30, 7],
+// Review / main / ear / free-play minutes for each total length.
+const SESSION_SPLITS: Record<SessionLength, [number, number, number, number]> = {
+    15: [2, 7, 4, 2],
+    30: [5, 14, 7, 4],
+    45: [8, 21, 10, 6],
 }
 
-export function buildTodaySession(done: Record<string, boolean>, length: SessionLength = 30): ActiveSession {
+// Free play moves through the keys jams use, one a day.
+const WARM_UP: Guide = {
+    improves: 'Getting your hands and timing going.',
+    goal: 'Easy rhythm guitar through the 12 bars.',
+    how: [
+        'Follow the chart. Strum each chord once on beat 1 and let it ring.',
+        'After two choruses, add more: strum on every beat, or play a shuffle if you know one.',
+        'Stay relaxed. If you miss a chord, rejoin on the next bar.',
+    ],
+    cue: 'Strum on beat 1. Stay relaxed.',
+}
+
+const EAR: Guide = {
+    improves: 'Your ear, and a stock of phrases to use in solos.',
+    goal: 'The band’s guitarist plays two bars. You play the same thing back in the next two.',
+    how: [
+        'When the screen says Listen, don’t play. Hum the lick.',
+        'When it says Copy it, play back what you remember. Rhythm first, then the notes.',
+        'The second chorus repeats the same licks. In the third, answer them with your own.',
+        'Stuck? Press L to see the tab.',
+    ],
+}
+
+const FREE_PLAY: Guide = {
+    improves: 'Using what you practised, without help from the screen.',
+    goal: 'Your own solo over the band.',
+    how: [
+        'Take one idea from today, such as a lick or landing on a 3rd, and use it in every chorus.',
+        'Leave gaps. Stop for a bar or two between phrases.',
+        'The neck shows every note in the first chorus, only roots and 3rds in the second, and nothing in the third. Then it starts again.',
+    ],
+    cue: 'Use one idea from today. Leave gaps.',
+}
+
+const FREE_KEYS = ['A', 'E', 'G', 'D', 'C', 'B']
+
+// The drill you've left alone the longest (never practised counts as longest).
+function leastRecent(drills: Drill[], log: LogEntry[]): Drill | undefined {
+    const last = (d: Drill) => log.reduce((m, e) => (e.drillId === d.id ? Math.max(m, e.ts) : m), 0)
+    return drills.filter(d => d.trainerLink).sort((a, b) => last(a) - last(b))[0]
+}
+
+export function buildTodaySession(done: Record<string, boolean>, length: SessionLength = 30, log: LogEntry[] = []): ActiveSession {
     if (!TRAINING_PLAN.length) {
         return { startedAt: Date.now(), idx: 0, segments: [{ label: 'Free play', minutes: length, link: '/blues', playedMs: 0 }] }
     }
     const curIdx = TRAINING_PLAN.findIndex(p => p.drills.some(d => !done[d.id]))
     const phase = TRAINING_PLAN[curIdx === -1 ? TRAINING_PLAN.length - 1 : curIdx]
     const main =
-        phase.drills.find(d => !done[d.id] && d.trainerLink) ??
-        phase.drills.find(d => d.trainerLink) ??
-        TRAINING_PLAN[0].drills[0]
-    const warm = curIdx > 0 ? TRAINING_PLAN[curIdx - 1].drills.find(d => d.trainerLink) : null
-    const [warmMin, mainMin, freeMin] = SESSION_SPLITS[length]
-
-    const mainKey = new URLSearchParams(main.trainerLink!.split('?')[1]).get('key') ?? 'A'
-
-    return {
-        startedAt: Date.now(),
-        idx: 0,
-        segments: [
-            {
-                label: warm ? `Warm-up — ${warm.title}` : 'Warm-up — comp the form',
-                minutes: warmMin,
-                link: warm?.trainerLink ?? '/blues?form=quick-change&key=E&bpm=80&overlay=chord-tones',
-                drillId: warm?.id,
-                playedMs: 0,
-            },
-            {
-                label: `Main drill — ${main.title}`,
-                minutes: mainMin,
-                link: main.trainerLink!,
-                drillId: main.id,
-                playedMs: 0,
-            },
-            {
-                label: 'Free play — no assignment',
-                minutes: freeMin,
-                link: `/blues?form=quick-change&key=${encodeURIComponent(mainKey)}&bpm=90&overlay=blues-scale`,
-                playedMs: 0,
-            },
-        ],
+        leastRecent(phase.drills.filter(d => !done[d.id]), log) ??
+        leastRecent(phase.drills, log) ??
+        TRAINING_PLAN.flatMap(p => p.drills).find(d => d.trainerLink)
+    if (!main) {
+        return { startedAt: Date.now(), idx: 0, segments: [{ label: 'Free play', minutes: length, link: '/blues', playedMs: 0 }] }
     }
+    const review = leastRecent(TRAINING_PLAN.slice(0, curIdx === -1 ? undefined : curIdx).flatMap(p => p.drills).filter(d => d.id !== main.id), log)
+    const [reviewMin, mainMin, earMin, freeMin] = SESSION_SPLITS[length]
+
+    const mainParams = new URLSearchParams(main.trainerLink!.split('?')[1])
+    const mainKey = encodeURIComponent(mainParams.get('key') ?? 'A')
+    const echo = PRACTICE_SCRIPTS.find(s => s.choruses.some(c => c.echo))
+    const mainIsEcho = !!echo && mainParams.get('script') === echo.id
+
+    const segments: SessionSegment[] = [
+        {
+            label: review ? `Review — ${review.title}` : 'Warm-up — easy rhythm',
+            minutes: reviewMin,
+            link: review?.trainerLink ?? '/blues?form=quick-change&key=E&bpm=80&overlay=chord-tones',
+            drillId: review?.id,
+            guide: review ? undefined : WARM_UP,
+            playedMs: 0,
+        },
+        {
+            label: `Main drill — ${main.title}`,
+            minutes: mainMin + (echo && !mainIsEcho ? 0 : earMin),
+            link: main.trainerLink!,
+            drillId: main.id,
+            playedMs: 0,
+        },
+    ]
+    if (echo && !mainIsEcho) {
+        segments.push({
+            label: 'Ear — copy licks',
+            minutes: earMin,
+            link: `/blues?form=standard&key=${mainKey}&bpm=70&script=${echo.id}`,
+            guide: EAR,
+            playedMs: 0,
+        })
+    }
+    segments.push({
+        label: 'Free play — neck fades to memory',
+        minutes: freeMin,
+        link: `/blues?form=quick-change&key=${encodeURIComponent(FREE_KEYS[new Date().getDate() % FREE_KEYS.length])}&bpm=90&overlay=bb-box&fade=1`,
+        guide: FREE_PLAY,
+        playedMs: 0,
+    })
+    return { startedAt: Date.now(), idx: 0, segments }
 }
 
 export function findDrill(id: string | undefined): { drill: Drill; phase: Phase; phaseIdx: number } | null {
@@ -136,7 +209,7 @@ export interface JamTune {
 // Deep link that sets the trainer up for a tune: key, form, tempo, and groove.
 export function tuneTrainerLink(t: JamTune): string {
     const key = t.key.replace(/m$/, '')
-    const feel = t.trainer.feel ? `&feel=${t.trainer.feel}` : ''
+    const feel = `&feel=${t.trainer.feel ?? 'shuffle'}`
     return `/blues?key=${encodeURIComponent(key)}&form=${t.trainer.form}&bpm=${t.bpm}&drums=${t.trainer.drums}${feel}&overlay=${t.key.endsWith('m') ? 'minor-pent' : 'bb-box'}`
 }
 

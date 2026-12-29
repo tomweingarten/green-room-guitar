@@ -8,7 +8,9 @@ interface FormChartProps {
     display: ChartDisplay
     activeBar: number | null // null when stopped or counting in
     beat: number // 0..3 within the active bar
-    callResponse?: boolean // mark 2-bar play / rest groups
+    groups?: [first: string, second: string] | null // name the alternating 2-bar groups, e.g. play / rest
+    dimSecond?: boolean
+    loop?: [start: number, bars: number] | null // bars outside the loop are dimmed
     introStart?: number | null // bar index where the "from the V" intro starts
     inIntro?: boolean
     size?: 'md' | 'lg'
@@ -22,14 +24,19 @@ function FormChart({
     display,
     activeBar,
     beat,
-    callResponse = false,
+    groups = null,
+    dimSecond = false,
+    loop = null,
     introStart = null,
     inIntro = false,
     size = 'md',
 }: FormChartProps) {
-    const nextBar = activeBar == null ? null : (activeBar + 1) % bars.length
+    const nextBar = activeBar == null ? null : loop
+        ? loop[0] + ((activeBar - loop[0] + 1) % loop[1])
+        : (activeBar + 1) % bars.length
     // On the last beat before a chord change, flag the bar that's coming.
     const changeComing =
+        display !== 'blind' &&
         activeBar != null &&
         nextBar != null &&
         beat === 3 &&
@@ -40,8 +47,9 @@ function FormChart({
             {bars.map((bar, idx) => {
                 const active = idx === activeBar
                 const upcoming = changeComing && idx === nextBar
-                const playBar = Math.floor(idx / 2) % 2 === 0
-                const rest = callResponse && !playBar
+                const second = Math.floor(idx / 2) % 2 === 1
+                const outside = !!loop && (idx < loop[0] || idx >= loop[0] + loop[1])
+                const rest = (dimSecond && second) || outside
                 const name = chordName(musicalKey, bar)
                 const main = display === 'numerals' ? bar.roman : display === 'blind' ? String(idx + 1) : name
                 const sub = display === 'numerals' ? name : display === 'blind' ? '' : bar.roman
@@ -62,7 +70,7 @@ function FormChart({
                             <span>{display === 'blind' ? '' : idx + 1}</span>
                             <span>
                                 {introStart === idx && <span className="form-bar-tag">{inIntro && active ? 'intro' : 'intro ↘'}</span>}
-                                {callResponse && (playBar ? ' 🎸' : ' 🤫')}
+                                {groups && !outside && <span className={`form-bar-group ${second ? 'is-second' : ''}`}>{groups[second ? 1 : 0]}</span>}
                             </span>
                         </div>
                         <div className="form-bar-main">{main}</div>

@@ -7,23 +7,24 @@ interface BassLineTabProps {
     chordLabel: string
 }
 
-const STRING_LABELS: { num: 6 | 5 | 4; label: string }[] = [
+const STRING_LABELS: { num: 6 | 5 | 4 | 3; label: string }[] = [
+    { num: 3, label: 'G' },
     { num: 4, label: 'D' },
     { num: 5, label: 'A' },
     { num: 6, label: 'E' },
 ]
 
-// One bar of walking bass as a 3-string tab, 8 swung-8th slots.
+// One bar of walking bass as a 4-string tab, 8 swung-8th slots.
 function BassLineTab({ notes, currentBeat, chordLabel }: BassLineTabProps) {
     return (
         <div style={{ overflowX: 'auto' }}>
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: `36px repeat(${notes.length}, minmax(40px, 1fr))`,
+                gridTemplateColumns: `36px repeat(${notes.length}, minmax(26px, 1fr))`,
                 gap: '2px 0',
                 fontFamily: 'monospace',
                 fontSize: 'var(--text-sm)',
-                minWidth: 400,
+                minWidth: 250,
             }}>
                 {/* Beat numbers */}
                 <div />
@@ -61,7 +62,7 @@ function BassLineTab({ notes, currentBeat, chordLabel }: BassLineTabProps) {
                                         textAlign: 'center',
                                         lineHeight: '28px',
                                         position: 'relative',
-                                        background: active ? 'rgba(139, 92, 246, 0.15)' : 'transparent',
+                                        background: active ? 'var(--color-accent-purple-glow)' : 'transparent',
                                         color: onThisString
                                             ? (active ? 'var(--color-accent-purple)' : 'var(--color-text-primary)')
                                             : 'var(--color-border)',

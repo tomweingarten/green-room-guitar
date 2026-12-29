@@ -31,19 +31,20 @@ const ivm7: Bar = { degree: 5, quality: 'm7', roman: 'iv7' }
 const bVI7: Bar = { degree: 8, quality: '7', roman: '♭VI7' }
 const iim7: Bar = { degree: 2, quality: 'm7', roman: 'ii7' }
 const VI7: Bar = { degree: 9, quality: '7', roman: 'VI7' }
+const iiim7: Bar = { degree: 4, quality: 'm7', roman: 'iii7' }
 const sharpIVdim: Bar = { degree: 6, quality: 'dim7', roman: '#IV°7' }
 
 export const BLUES_FORMS: BluesForm[] = [
     {
         id: 'standard',
         name: 'Standard 12-Bar',
-        description: 'Classic slow change. I7 holds for 4 bars before the move to IV.',
+        description: 'The slow change: I7 holds for 4 bars before the move to IV. "Pride and Joy".',
         bars: [I7, I7, I7, I7, IV7, IV7, I7, I7, V7, IV7, I7, V7],
     },
     {
         id: 'quick-change',
         name: 'Quick Change',
-        description: 'IV7 hits in bar 2. Most modern blues (SRV, Clapton) uses this.',
+        description: 'IV7 hits in bar 2, then back to I. "Sweet Home Chicago".',
         bars: [I7, IV7, I7, I7, IV7, IV7, I7, I7, V7, IV7, I7, V7],
     },
     {
@@ -55,12 +56,18 @@ export const BLUES_FORMS: BluesForm[] = [
     {
         id: 'eight-bar',
         name: '8-Bar Blues',
-        description: 'Half-length form. "Key to the Highway", "Trouble in Mind" — common jam call.',
+        description: 'V arrives in bar 2 and IV in bar 3. "Key to the Highway".',
         bars: [I7, V7, IV7, IV7, I7, V7, I7, V7],
     },
     {
+        id: 'stormy',
+        name: 'Stormy Monday Changes',
+        description: 'A slow blues with a minor-chord walk through bars 8–10. Simplified to one chord a bar.',
+        bars: [I7, IV7, I7, I7, IV7, IV7, I7, iiim7, iim7, ivm7, I7, V7],
+    },
+    {
         id: 'jazz',
-        name: 'Jazz Blues (Bird)',
+        name: 'Jazz Blues',
         description: 'Diminished passing chord, ii–V turnaround. "Billie’s Bounce" territory.',
         bars: [I7, IV7, I7, I7, IV7, sharpIVdim, I7, VI7, iim7, V7, I7, V7],
     },
@@ -74,8 +81,29 @@ export function rootNoteForBar(key: string, bar: Bar): string {
     return NOTES[(keyIdx + bar.degree) % 12]
 }
 
+// Keys as players name them: B♭, not A#. (Pitch lookups still use NOTES.)
+const KEY_NAMES: Record<string, string> = { 'C#': 'D♭', 'D#': 'E♭', 'F#': 'F#', 'G#': 'A♭', 'A#': 'B♭' }
+export const keyName = (key: string) => KEY_NAMES[key] ?? key
+
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+const LETTER_PCS = [0, 2, 4, 5, 7, 9, 11]
+// Scale step each chord degree belongs to, so the IV of F is spelled B♭ and
+// the ♭VI of B minor is spelled G.
+const DEGREE_STEP: Record<number, number> = { 0: 0, 2: 1, 4: 2, 5: 3, 6: 3, 7: 4, 8: 5, 9: 5 }
+
+export function chordRootName(key: string, bar: Bar): string {
+    const pc = NOTES.indexOf(rootNoteForBar(key, bar))
+    const name = keyName(key)
+    const letter = (LETTERS.indexOf(name[0]) + (DEGREE_STEP[bar.degree] ?? 0)) % 7
+    const diff = ((pc - LETTER_PCS[letter] + 18) % 12) - 6
+    if (Math.abs(diff) > 1) return keyName(NOTES[pc]) // no double flats or sharps
+    const spelled = LETTERS[letter] + (diff === 1 ? '#' : diff === -1 ? '♭' : '')
+    // Correct on paper, but nobody calls C♭7 at a jam.
+    return ['C♭', 'F♭', 'E#', 'B#'].includes(spelled) ? NOTES[pc] : spelled
+}
+
 export function chordName(key: string, bar: Bar): string {
-    const root = rootNoteForBar(key, bar)
+    const root = chordRootName(key, bar)
     const suffix =
         bar.quality === '7' ? '7'
         : bar.quality === 'm7' ? 'm7'
@@ -243,42 +271,50 @@ export const BASS_OVERLAY_INTERVALS: Record<ChordQuality, number[]> = {
 }
 
 export interface BassTabNote {
-    string: 6 | 5 | 4 // physical string number (6 = low E)
+    string: 6 | 5 | 4 | 3 // physical string number (6 = low E)
     fret: number
     interval: string
 }
 
 const BASS_INTERVAL_NAMES = ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7', 'R']
 
-// Movable one-position fingering: root on the 6th string at fret f, everything
-// else within reach on the 5th/4th strings. Keys whose 6th-string root sits at
-// fret 0 or 1 are shifted up an octave so the ♭3/3 (root fret − 1 or − 2 on
-// the 5th string) stays on the neck.
-function bassOffsetToPosition(f: number, offset: number): { string: 6 | 5 | 4; fret: number } {
-    switch (offset) {
-        case 0: return { string: 6, fret: f }
-        case 3: return { string: 5, fret: f - 2 }
-        case 4: return { string: 5, fret: f - 1 }
-        case 5: return { string: 5, fret: f }
-        case 6: return { string: 5, fret: f + 1 }
-        case 7: return { string: 5, fret: f + 2 }
-        case 9: return { string: 5, fret: f + 4 }
-        case 10: return { string: 4, fret: f }
-        case 11: return { string: 4, fret: f + 1 }
-        case 12: return { string: 4, fret: f + 2 }
-        default: return { string: 6, fret: f + offset }
-    }
+// One finger per fret, root under the middle finger: every note of the pattern
+// lies within frets f−1 to f+2 on three neighbouring strings. Starting from the
+// 6th or 5th string keeps I, IV and V under the hand without shifting.
+// [strings above the root string, frets from the root fret]
+const BASS_FINGERING: Record<number, [number, number]> = {
+    0: [0, 0],
+    3: [1, -2],
+    4: [1, -1],
+    5: [1, 0],
+    6: [1, 1],
+    7: [1, 2],
+    9: [2, -1],
+    10: [2, 0],
+    11: [2, 1],
 }
 
 export function bassTabForBar(key: string, bar: Bar): BassTabNote[] {
-    const rootNote = rootNoteForBar(key, bar)
-    const rootIdx = NOTES.indexOf(rootNote)
-    let f = (rootIdx - 4 + 12) % 12 // root fret on the low E string
-    if (f < 2) f += 12
-    return BASS_PATTERNS[bar.quality].map(offset => ({
-        ...bassOffsetToPosition(f, offset),
-        interval: BASS_INTERVAL_NAMES[offset] ?? String(offset),
-    }))
+    const rootIdx = NOTES.indexOf(rootNoteForBar(key, bar))
+    const home = homeFret(key)
+    // Root on the 6th or the 5th string, whichever is closer to the key's position.
+    const near = (f: number) => (Math.abs(f + 12 - home) < Math.abs(f - home) ? f + 12 : f)
+    const f6 = near((rootIdx - 4 + 12) % 12)
+    const f5 = near((rootIdx - 9 + 12) % 12)
+    const [rootString, f] = Math.abs(f6 - home) <= Math.abs(f5 - home) ? [6, f6] : [5, f5]
+    return BASS_PATTERNS[bar.quality].map(offset => {
+        let [up, df] = BASS_FINGERING[offset] ?? [0, offset]
+        // Below the nut: play it on the next string down instead (open position).
+        while (f + df < 0) {
+            up -= 1
+            df += 5
+        }
+        return {
+            string: (rootString - up) as BassTabNote['string'],
+            fret: f + df,
+            interval: BASS_INTERVAL_NAMES[offset] ?? String(offset),
+        }
+    })
 }
 
 // ---------------------------------------------------------------------------

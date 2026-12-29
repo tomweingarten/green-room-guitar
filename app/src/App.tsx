@@ -108,7 +108,7 @@ function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/fretboard" element={<FretboardPage />} />
                     <Route path="/rhythm" element={<RhythmPage />} />
-                    <Route path="/blues" element={<BluesPage />} />
+                    <Route path="/blues" element={<BluesPage key={location.search} />} />
                     <Route path="/blues-plan" element={<BluesPlanPage />} />
                     <Route path="/guides" element={<GuidesPage />} />
                     <Route path="/moods" element={<MoodsPage />} />
