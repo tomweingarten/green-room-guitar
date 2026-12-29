@@ -122,6 +122,7 @@ for (const folder of folders) {
                 }
                 if (drillIds.has(d.id)) err(w, `duplicate drill id "${d.id}"`)
                 drillIds.add(d.id)
+                if (d.targetBpm !== undefined && !(d.targetBpm >= 40 && d.targetBpm <= 220)) err(w, `drill "${d.id}" targetBpm must be between 40 and 220`)
                 if (d.trainerLink !== undefined && !(str(d.trainerLink) && d.trainerLink.startsWith('/blues'))) err(w, `drill "${d.id}" trainerLink must start with /blues`)
             }
         }

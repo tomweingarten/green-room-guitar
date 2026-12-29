@@ -1,21 +1,51 @@
+import { useEffect, useRef, useState } from 'react'
 import type { DrillTab, Guide } from '../data/bluesPractice'
+import { playTab } from '../utils/tabPlayer'
 import './DrillGuide.css'
 
-export function TabBlock({ tab }: { tab: DrillTab }) {
+interface TabBlockProps {
+    tab: DrillTab
+    hear?: { bpm: number; feel: 'shuffle' | 'straight' }
+    now?: boolean
+}
+
+export function TabBlock({ tab, hear, now }: TabBlockProps) {
+    const [playing, setPlaying] = useState(false)
+    const stop = useRef(() => {})
+    useEffect(() => () => stop.current(), [])
+    const toggle = () => {
+        if (playing) return stop.current()
+        stop.current = playTab(tab.tab, hear!.bpm, hear!.feel, () => setPlaying(false))
+        setPlaying(true)
+    }
     return (
-        <figure className="drill-tab">
-            <figcaption>{tab.title}</figcaption>
+        <figure className={`drill-tab ${now ? 'is-now' : ''}`}>
+            <figcaption>
+                {tab.title}
+                {hear && (
+                    <button type="button" className="btn btn-ghost" onClick={toggle} aria-label={`${playing ? 'Stop' : 'Hear'} ${tab.title}`}>
+                        {playing ? 'Stop' : '▶ Hear it'}
+                    </button>
+                )}
+            </figcaption>
             <pre>{tab.tab}</pre>
         </figure>
     )
 }
 
+interface DrillGuideProps {
+    guide: Guide
+    bpm: number
+    feel: 'shuffle' | 'straight'
+    fold?: boolean // tuck the tab and steps behind a click, for lists of drills
+    open?: boolean
+}
+
 // What a drill or session step is for, what to play, and how to go about it.
-// `fold` tucks the tab and steps behind a click, for lists of drills.
-function DrillGuide({ guide, fold, open }: { guide: Guide; fold?: boolean; open?: boolean }) {
+function DrillGuide({ guide, bpm, feel, fold, open }: DrillGuideProps) {
     const steps = (
         <>
-            {guide.tabs && <div className="drill-tabs">{guide.tabs.map(t => <TabBlock key={t.title} tab={t} />)}</div>}
+            {guide.tabs && <div className="drill-tabs">{guide.tabs.map(t => <TabBlock key={t.title + t.tab} tab={t} hear={{ bpm, feel }} />)}</div>}
             <ol>{guide.how.map((step, i) => <li key={i}>{step}</li>)}</ol>
         </>
     )

@@ -53,12 +53,14 @@ export interface Guide {
     how: string[] // steps, in order
     doneWhen?: string
     cue?: string // the one thing to think about, shown while playing
+    grips?: boolean // show chord shapes while playing instead of a scale
 }
 
 export interface Drill extends Guide {
     id: string
     title: string
     doneWhen: string
+    targetBpm?: number // the tempo "done when" asks for
     trainerLink?: string
 }
 
@@ -87,7 +89,6 @@ const SESSION_SPLITS: Record<SessionLength, [number, number, number, number]> = 
     45: [8, 21, 10, 6],
 }
 
-// Free play moves through the keys jams use, one a day.
 const WARM_UP: Guide = {
     improves: 'Getting your hands and timing going.',
     goal: 'Easy rhythm guitar through the 12 bars.',
@@ -97,6 +98,7 @@ const WARM_UP: Guide = {
         'Stay relaxed. If you miss a chord, rejoin on the next bar.',
     ],
     cue: 'Strum on beat 1. Stay relaxed.',
+    grips: true,
 }
 
 const EAR: Guide = {
@@ -120,8 +122,6 @@ const FREE_PLAY: Guide = {
     ],
     cue: 'Use one idea from today. Leave gaps.',
 }
-
-const FREE_KEYS = ['A', 'E', 'G', 'D', 'C', 'B']
 
 // The drill you've left alone the longest (never practised counts as longest).
 function leastRecent(drills: Drill[], log: LogEntry[]): Drill | undefined {
@@ -179,11 +179,21 @@ export function buildTodaySession(done: Record<string, boolean>, length: Session
     segments.push({
         label: 'Free play — neck fades to memory',
         minutes: freeMin,
-        link: `/blues?form=quick-change&key=${encodeURIComponent(FREE_KEYS[new Date().getDate() % FREE_KEYS.length])}&bpm=90&overlay=bb-box&fade=1`,
+        link: `/blues?form=quick-change&key=${mainKey}&bpm=80&overlay=bb-box&fade=1`,
         guide: FREE_PLAY,
         playedMs: 0,
     })
     return { startedAt: Date.now(), idx: 0, segments }
+}
+
+// Pick up where you left off: the tempo you last used for a drill, 5 BPM up if
+// that was clean (as far as the drill asks for), 10 down if it was rough.
+export function drillBpm(drill: Drill, log: LogEntry[]): number | undefined {
+    const last = log.reduce<LogEntry | undefined>((m, e) => (e.drillId === drill.id && (!m || e.ts >= m.ts) ? e : m), undefined)
+    if (!last) return undefined
+    if (last.rating === 1) return Math.max(40, last.bpm - 10)
+    if (last.rating === 3 && drill.targetBpm) return Math.max(last.bpm, Math.min(drill.targetBpm, last.bpm + 5))
+    return last.bpm
 }
 
 export function findDrill(id: string | undefined): { drill: Drill; phase: Phase; phaseIdx: number } | null {

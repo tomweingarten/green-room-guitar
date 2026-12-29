@@ -9,6 +9,7 @@ import {
     SESSION_LENGTHS,
     buildTodaySession,
     tuneTrainerLink,
+    type Drill,
     type SessionLength,
 } from '../data/bluesPractice'
 import {
@@ -28,6 +29,12 @@ const LENGTH_KEY = 'blues-session-length'
 
 const DRILL_TITLES = new Map(TRAINING_PLAN.flatMap(p => p.drills.map(d => [d.id, d.title] as const)))
 const RATING_EMOJI: Record<number, string> = { 1: '😖', 2: '🙂', 3: '🔥' }
+
+// Tempo and feel for hearing a drill's tab on this page.
+function tabSound(d: Drill) {
+    const q = new URLSearchParams(d.trainerLink?.split('?')[1] ?? '')
+    return { bpm: Number(q.get('bpm')) || 80, feel: q.get('feel') === 'straight' ? 'straight' as const : 'shuffle' as const }
+}
 
 function loadLength(): SessionLength {
     try {
@@ -287,7 +294,7 @@ function BluesPlanPage() {
                                             </Link>
                                         )}
                                     </div>
-                                    <DrillGuide guide={drill} fold open={drill === nextDrill} />
+                                    <DrillGuide guide={drill} {...tabSound(drill)} fold open={drill === nextDrill} />
                                 </div>
                             </div>
                         ))}

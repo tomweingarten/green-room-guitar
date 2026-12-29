@@ -25,18 +25,21 @@ import {
     type VoicingMode,
 } from '../data/bluesForms'
 import { isCallBar, lickBar, lickForLine, lickHome, lickSetCount, lickTab } from '../data/licks'
-import { PRACTICE_SCRIPTS, findDrill, type CoachOverlay, type Guide, type PracticeScript } from '../data/bluesPractice'
+import { PRACTICE_SCRIPTS, TRAINING_PLAN, drillBpm, findDrill, type CoachOverlay, type Drill, type Guide, type PracticeScript } from '../data/bluesPractice'
 import {
     appendLogEntry,
     setEntryRating,
     loadActiveSession,
     saveActiveSession,
     clearActiveSession,
+    loadLog,
     loadProgress,
     saveProgress,
     type ActiveSession,
+    type LogEntry,
     type Rating,
 } from '../utils/practiceLog'
+import { stopTab } from '../utils/tabPlayer'
 import {
     GrooveEngine,
     DRUM_STYLES,
@@ -354,6 +357,13 @@ function BpmInput({ value, onCommit }: { value: number; onCommit: (n: number) =>
     )
 }
 
+// A drill opens at the tempo you've worked up to, not the one in its link.
+function atDrillTempo(link: LinkParams): LinkParams {
+    const drill = findDrill(link.drillId)?.drill
+    const bpm = drill && drillBpm(drill, loadLog())
+    return bpm ? { ...link, settings: { ...link.settings, bpm: clampBpm(bpm) } } : link
+}
+
 function Kbd({ children }: { children: React.ReactNode }) {
     return <kbd className="bt-kbd">{children}</kbd>
 }
@@ -369,7 +379,7 @@ function BluesPage() {
         const link = session
             ? parseLink(new URLSearchParams(session.segments[session.idx].link.split('?')[1] ?? ''))
             : parseLink(searchParams)
-        init.current = { link, session }
+        init.current = { link: atDrillTempo(link), session }
     }
 
     const [settings, setSettings] = useState<TrainerSettings>(() => withLink(loadSettings(), init.current!.link))
@@ -395,7 +405,8 @@ function BluesPage() {
     const [session, setSession] = useState<ActiveSession | null>(init.current.session)
     const [segmentMsg, setSegmentMsg] = useState<string | null>(null)
     const [sessionDone, setSessionDone] = useState(false)
-    const [pendingRating, setPendingRating] = useState<{ id: string; minutes: number; bpm: number } | null>(null)
+    const [pendingRating, setPendingRating] = useState<{ entry: LogEntry; label?: string } | null>(null)
+    const [rated, setRated] = useState<Drill | null>(null) // just rated clean at its target tempo
     const [, uiTick] = useState(0) // 1 Hz re-render for the session countdown
 
     const audioContextRef = useRef<AudioContext | null>(null)
@@ -498,8 +509,10 @@ function BluesPage() {
             drillId: ctx.drillId,
             choruses,
         })
-        setPendingRating({ id: entry.id, minutes: entry.minutes, bpm: entry.bpm })
+        const sess = sessionRef.current
+        setPendingRating({ entry, label: findDrill(entry.drillId)?.drill.title ?? sess?.segments[sess.idx].label })
         setTempoAdvice(null)
+        setRated(null)
     }, [])
 
     // Stop the transport. `log` is false for internal restarts (form/feel change)
@@ -561,6 +574,7 @@ function BluesPage() {
         setSegmentMsg(null)
         setPendingRating(null)
         setTempoAdvice(null)
+        setRated(null)
         setSessionDone(false)
         setShowLick(false)
         playStartRef.current = Date.now()
@@ -568,6 +582,7 @@ function BluesPage() {
         runMaxBpmRef.current = s.bpm
         engineBpmRef.current = s.bpm
 
+        stopTab()
         if (!engineRef.current) engineRef.current = new GrooveEngine()
         engineRef.current.start(
             {
@@ -615,11 +630,14 @@ function BluesPage() {
     startRef.current = start
     const flushRef = useRef(flushLog)
     flushRef.current = flushLog
+    const stepOverRef = useRef(false) // this session step's time is up
+    const advanceRef = useRef(() => {})
     const stopRef = useRef(stopTransport)
     stopRef.current = stopTransport
 
     const toggle = useCallback(() => {
         if (isPlayingRef.current) stopRef.current({ log: true })
+        else if (stepOverRef.current) advanceRef.current()
         else startRef.current()
     }, [])
 
@@ -823,10 +841,11 @@ function BluesPage() {
     // ------------------------------------------------------------------
 
     const applyLink = useCallback((link: string) => {
-        const parsed = parseLink(new URLSearchParams(link.split('?')[1] ?? ''))
+        const parsed = atDrillTempo(parseLink(new URLSearchParams(link.split('?')[1] ?? '')))
         set(s => withLink(s, parsed))
         setScriptId(parsed.scriptId)
         setDrillId(parsed.drillId)
+        setTempoAdvice(null)
     }, [set])
 
     // 1 Hz re-render while playing a session so the countdown moves.
@@ -862,12 +881,15 @@ function BluesPage() {
             setSession(next)
             saveActiveSession(next)
             applyLink(next.segments[next.idx].link)
-            setSegmentMsg(`Segment done. Next: ${next.segments[next.idx].label}. Press Space when ready.`)
+            setSegmentMsg('Step done. Read this one, then press Start.')
         }
     }, [applyLink, playChime, flushLog])
 
     // Time's up: finish the chorus you're in, then move on.
     const lastChorusRef = useRef<number | null>(null)
+    const stepOver = !isPlaying && !!segment && segmentRemainingMs <= 0
+    stepOverRef.current = stepOver
+    advanceRef.current = advanceSegment
     const lastChorus = isPlaying && !!segment && segmentRemainingMs <= 0 && leadInBeat === 0 && chorusCount >= 0
     useEffect(() => {
         if (!lastChorus) {
@@ -887,11 +909,28 @@ function BluesPage() {
         setSegmentMsg(null)
     }, [])
 
-    const toggleDrillDone = () => {
-        if (!drillId) return
-        const next = { ...progress, [drillId]: !progress[drillId] }
+    const markDrill = (id: string, done: boolean) => {
+        const next = { ...progress, [id]: done }
         setProgress(next)
         saveProgress(next)
+    }
+    const toggleDrillDone = () => { if (drillId) markDrill(drillId, !progress[drillId]) }
+
+    const rate = (rating: Rating) => {
+        const { entry } = pendingRating!
+        setEntryRating(entry.id, rating)
+        setPendingRating(null)
+        const drill = findDrill(entry.drillId)?.drill
+        if (drill && rating === 3 && !progress[drill.id] && entry.bpm >= (drill.targetBpm ?? 0)) {
+            setRated(drill)
+            return
+        }
+        // Tempo advice only makes sense while you're still set up for what you rated.
+        if (entry.drillId !== drillId || entry.key !== musicalKey || entry.form !== settings.formId || entry.script !== scriptId || entry.bpm !== bpm) return
+        const to = drill
+            ? drillBpm(drill, loadLog()) ?? bpm
+            : clampBpm(rating === 3 ? entry.bpm + 5 : rating === 1 ? entry.bpm - 10 : bpm)
+        setTempoAdvice(to === bpm ? null : to)
     }
 
     // ------------------------------------------------------------------
@@ -1017,7 +1056,7 @@ function BluesPage() {
             <div className="bt-row-between">
                 <span className="bt-eyebrow">{showLick ? lick.name : 'By ear'}</span>
                 <span className="bt-dock-group">
-                    <button className="btn" onClick={() => setShowLick(v => !v)} title="Lick tab (L)">{showLick ? 'Hide tab' : 'Show tab'}</button>
+                    <button className="btn" onClick={() => setShowLick(v => !v)} title="Lick tab (L)">{showLick ? 'Hide tab' : 'Show tab'} <Kbd>L</Kbd></button>
                     <button className="btn" onClick={() => set(s => ({ lickSet: (s.lickSet + 1) % lickSetCount(form) }))}>New licks</button>
                 </span>
             </div>
@@ -1026,7 +1065,7 @@ function BluesPage() {
     )
 
     // While you comp, the grips are more use than a scale.
-    const compChords = assignment?.role === 'comp' && !blind && (
+    const compChords = (assignment ? assignment.role === 'comp' : stepGuide?.grips) && !blind && (
         <div className="bt-comp">
             {uniqueChords.map(c => (
                 <div key={c.name} className={`bt-chord ${c.name === currentChordName ? 'is-now' : ''}`}>
@@ -1058,8 +1097,9 @@ function BluesPage() {
 
     if (isPlaying) {
         const chorusLabel = leadInBeat > 0 ? 'Count-in' : inIntro ? 'Intro' : `${loop ? 'Pass' : 'Chorus'} ${chorusCount + 1}`
-        const fadeLabel = settings.fade && !script ? ['', 'Roots and targets only', ''][fadeStage] : ''
-        const drillTab = !script && !blind && settings.overlay !== 'bass-line' ? stepGuide?.tabs?.find(t => t.chord === currentChordName) : undefined
+        const fadeLabel = settings.fade && !script ? `${overlayDef.label}: ${['all notes. Next chorus, roots and 3rds', 'roots and 3rds. Next chorus, from memory', ''][fadeStage]}` : ''
+        const drillTabs = script || blind || settings.overlay === 'bass-line' ? [] : stepGuide?.tabs?.filter(t => t.chord) ?? []
+        const inKey = drillTabs.length > 0 && drillTabs.every(t => form.bars.some(b => chordName(musicalKey, b) === t.chord))
         const mutes = partMutes.length ? partMutes[assignIdx % partMutes.length] : null
         const sittingOut = [mutes?.bass && settings.bass && 'bass', mutes?.keys && settings.keys !== 'off' && 'organ'].filter(Boolean)
         return (
@@ -1148,7 +1188,11 @@ function BluesPage() {
 
                 <div className={`bt-perf-fret ${leadInBeat > 0 ? 'is-dim' : ''}`}>
                     {lickEl}
-                    {drillTab && <div className="bt-perf-tab"><TabBlock tab={drillTab} /></div>}
+                    {inKey && (
+                        <div className="bt-perf-tab">
+                            {drillTabs.map(t => <TabBlock key={t.title} tab={t} now={t.chord === currentChordName} />)}
+                        </div>
+                    )}
                     {compChords}
                     {bassTabEl}
                     {!hideFretboard && !compChords && fadeStage < 2 && (
@@ -1198,6 +1242,8 @@ function BluesPage() {
     // Setup view (stopped)
     // ------------------------------------------------------------------
 
+    const setupLine = <p className="bt-muted-sm bt-setup-line">{keyName(musicalKey)} · {form.name} · {bpm} BPM</p>
+
     const rampId = `${settings.rampStep}:${settings.rampEvery}`
 
     return (
@@ -1205,11 +1251,48 @@ function BluesPage() {
             <div className="bt-header">
                 <div>
                     <h1>Blues Trainer</h1>
+                    {!session && !drillInfo && TRAINING_PLAN.length > 0 && <Link to="/blues-plan">Today’s guided session →</Link>}
                 </div>
                 <button className="btn btn-primary bt-start" onClick={toggle}>
-                    Start <Kbd>Space</Kbd>
+                    {stepOver ? (session!.idx < session!.segments.length - 1 ? 'Next step' : 'Finish session') : 'Start'} <Kbd>Space</Kbd>
                 </button>
             </div>
+
+            {/* Rating prompt for the last logged run */}
+            {rated && (
+                <section className="card bt-rating">
+                    <span><strong>{rated.title}</strong> is done when: {rated.doneWhen}</span>
+                    <div className="bt-drill-actions">
+                        <button className="btn btn-primary" onClick={() => { markDrill(rated.id, true); setRated(null) }}>I can do this</button>
+                        <button className="btn btn-ghost" onClick={() => setRated(null)}>Not yet</button>
+                    </div>
+                </section>
+            )}
+
+            {tempoAdvice != null && tempoAdvice !== bpm && (
+                <section className="card bt-rating">
+                    <span>{tempoAdvice > bpm ? 'Try it a little faster?' : 'Slow it down until it’s clean, then build back up.'}</span>
+                    <div className="bt-drill-actions">
+                        <button className="btn btn-primary" onClick={() => { set({ bpm: tempoAdvice }); setTempoAdvice(null) }}>Set {tempoAdvice} BPM</button>
+                        <button className="btn btn-ghost" onClick={() => setTempoAdvice(null)}>Stay at {bpm}</button>
+                    </div>
+                </section>
+            )}
+
+            {pendingRating && (
+                <section className="card bt-rating">
+                    <span>
+                        {pendingRating.label && <><strong>{pendingRating.label}</strong>: </>}
+                        {pendingRating.entry.minutes} min at {pendingRating.entry.bpm} BPM. How did it go?
+                    </span>
+                    <div className="bt-drill-actions">
+                        {RATING_OPTIONS.map(r => (
+                            <button key={r.rating} className="btn" onClick={() => rate(r.rating)}>{r.emoji} {r.label}</button>
+                        ))}
+                        <button className="btn btn-ghost" onClick={() => setPendingRating(null)}>Don’t rate</button>
+                    </div>
+                </section>
+            )}
 
             {/* Drill context when arriving from the Blues Plan */}
             {drillInfo && !session && (
@@ -1221,11 +1304,12 @@ function BluesPage() {
                             <button className={`btn ${progress[drillInfo.drill.id] ? 'btn-primary' : ''}`} onClick={toggleDrillDone}>
                                 {progress[drillInfo.drill.id] ? '✓ Done' : 'Mark done'}
                             </button>
-                            <button className="btn btn-ghost" onClick={() => setDrillId(undefined)} aria-label="Close drill">✕</button>
+                            <button className="btn btn-ghost" onClick={() => { setDrillId(undefined); setTempoAdvice(null) }} aria-label="Close drill">✕</button>
                         </div>
                     </div>
                     <h3>{drillInfo.drill.title}</h3>
-                    <DrillGuide guide={drillInfo.drill} />
+                    {setupLine}
+                    <DrillGuide guide={drillInfo.drill} bpm={bpm} feel={settings.feel} />
                 </section>
             )}
 
@@ -1245,8 +1329,10 @@ function BluesPage() {
                             ))}
                         </div>
                         <div className="bt-drill-actions">
-                            {session.idx < session.segments.length - 1 && (
-                                <button className="btn" onClick={advanceSegment}>Skip to next ⏭</button>
+                            {stepOver ? (
+                                <button className="btn" onClick={start}>One more chorus</button>
+                            ) : session.idx < session.segments.length - 1 && (
+                                <button className="btn" onClick={advanceSegment}>Skip this step</button>
                             )}
                             <button className="btn" onClick={endSessionEarly}>End session</button>
                         </div>
@@ -1255,7 +1341,8 @@ function BluesPage() {
                     {stepGuide && (
                         <div className="bt-session-drill">
                             <h3>{drillInfo?.drill.title ?? segment?.label}</h3>
-                            <DrillGuide guide={stepGuide} />
+                            {setupLine}
+                            <DrillGuide guide={stepGuide} bpm={bpm} feel={settings.feel} />
                         </div>
                     )}
                 </section>
@@ -1270,49 +1357,14 @@ function BluesPage() {
                 </section>
             )}
 
-            {/* Rating prompt for the last logged run */}
-            {tempoAdvice != null && (
-                <section className="card bt-rating">
-                    <span>{tempoAdvice > bpm ? 'Clean. Push it a little next time.' : 'Slow it down until it’s clean, then build back up.'}</span>
-                    <div className="bt-drill-actions">
-                        <button className="btn btn-primary" onClick={() => { set({ bpm: tempoAdvice }); setTempoAdvice(null) }}>Set {tempoAdvice} BPM</button>
-                        <button className="btn btn-ghost" onClick={() => setTempoAdvice(null)}>Stay at {bpm}</button>
-                    </div>
-                </section>
-            )}
-
-            {pendingRating && (
-                <section className="card bt-rating">
-                    <span>
-                        Logged <strong>{pendingRating.minutes} min</strong> at <strong>{pendingRating.bpm} BPM</strong>. How did it feel?
-                    </span>
-                    <div className="bt-drill-actions">
-                        {RATING_OPTIONS.map(r => (
-                            <button
-                                key={r.rating}
-                                className="btn"
-                                onClick={() => {
-                                    setEntryRating(pendingRating.id, r.rating)
-                                    setPendingRating(null)
-                                    const to = clampBpm(r.rating === 3 ? pendingRating.bpm + 5 : r.rating === 1 ? pendingRating.bpm - 10 : bpm)
-                                    setTempoAdvice(to === bpm ? null : to)
-                                }}
-                            >
-                                {r.emoji} {r.label}
-                            </button>
-                        ))}
-                        <button className="btn btn-ghost" onClick={() => setPendingRating(null)}>Skip</button>
-                    </div>
-                </section>
-            )}
-
             <section className="bt-section">
                 <div className="bt-overlays" role="group" aria-label="What to practise">
-                    <button className={`btn ${!script ? 'btn-primary' : ''}`} aria-pressed={!script} onClick={() => setScriptId('off')}>Free play</button>
+                    <button className={`btn ${!script ? 'btn-primary' : ''}`} aria-pressed={!script} onClick={() => { setScriptId('off'); setTempoAdvice(null) }}>Free play</button>
                     {PRACTICE_SCRIPTS.map(s => (
                         <button key={s.id} className={`btn ${scriptId === s.id ? 'btn-primary' : ''}`} aria-pressed={scriptId === s.id}
                             onClick={() => {
                                 setScriptId(s.id)
+                                setTempoAdvice(null)
                                 setChorusCount(0)
                                 set({ overlay: s.choruses[0].overlay, loop: 'all' })
                             }}>
@@ -1320,6 +1372,7 @@ function BluesPage() {
                         </button>
                     ))}
                 </div>
+                {!script && !session && !drillInfo && <p className="bt-muted-sm">Play anything you like over the band. The other modes tell you what to do in each chorus.</p>}
                 {script && (
                     <div className="card bt-coach-setup is-on">
                         <p className="bt-muted-sm">{script.description}</p>

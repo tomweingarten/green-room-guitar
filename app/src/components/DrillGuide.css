@@ -72,3 +72,10 @@
     margin-bottom: 6px;
   }
 }
+
+.drill-tab figcaption .btn {
+  margin-left: 8px;
+  padding: 2px 8px;
+  min-height: 0;
+  font-size: var(--text-xs);
+}

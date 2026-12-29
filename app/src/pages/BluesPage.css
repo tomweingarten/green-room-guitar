@@ -193,7 +193,7 @@
 
 .bt-setup-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: 1.3fr 1fr;
   gap: var(--space-4);
   align-items: start;
   margin-bottom: var(--space-6);
@@ -221,6 +221,14 @@
 .bt .bt-coach-setup.is-on:hover {
   border-color: var(--color-accent-purple);
   background: var(--color-accent-purple-glow);
+}
+
+.bt-setup-grid > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.bt-setup-line {
+  margin: 0 0 6px;
 }
 
 .bt-fields {
@@ -505,8 +513,33 @@
   color: var(--color-text-primary);
 }
 
+.bt-perf-tab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 3vw;
+}
+
+.bt-perf-tab .drill-tab {
+  opacity: 0.4;
+}
+
+.bt-perf-tab .drill-tab.is-now {
+  opacity: 1;
+}
+
+.bt-perf-tab figcaption {
+  font-size: var(--text-base);
+}
+
 .bt-perf-tab pre {
-  font-size: clamp(16px, 2vw, 26px);
+  font-size: clamp(16px, 1.75vw, 26px);
+}
+
+/* No keyboard, no key hints. */
+@media (hover: none) and (pointer: coarse) {
+  .btn .bt-kbd {
+    display: none;
+  }
 }
 
 .bt-stop {
@@ -847,6 +880,15 @@
 }
 
 @media (max-width: 900px) {
+  .bt-setup-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Room for one tab: the chord you're on. */
+  .bt-perf-tab .drill-tab:not(.is-now) {
+    display: none;
+  }
+
   .bt-perf {
     padding: 10px 12px;
     gap: 10px;

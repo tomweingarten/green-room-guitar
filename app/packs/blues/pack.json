@@ -7,26 +7,26 @@
     "scripts": [
       {
         "id": "echo",
-        "name": "Echo (learn licks by ear)",
+        "name": "Echo: copy licks",
         "description": "The band's guitarist plays two bars, you play the next two. Two choruses to copy the licks by ear, one to answer them with your own, then a new set.",
         "choruses": [
           {
-            "label": "Copy it",
-            "detail": "Play back what you heard. Miss a note, keep the rhythm.",
+            "label": "Copy the licks",
+            "detail": "Listen for two bars, then play it back for two. Miss a note, keep the rhythm.",
             "overlay": "off",
             "role": "solo",
             "echo": "copy"
           },
           {
-            "label": "Copy it again",
+            "label": "Copy them again",
             "detail": "Same licks. Match the bends and the vibrato this time.",
             "overlay": "off",
             "role": "solo",
             "echo": "copy"
           },
           {
-            "label": "Answer it",
-            "detail": "Keep the lick's rhythm and change how it ends.",
+            "label": "Answer the licks",
+            "detail": "Listen for two bars, then keep the lick’s rhythm and change how it ends.",
             "overlay": "bb-box",
             "role": "solo",
             "echo": "answer"
@@ -35,7 +35,7 @@
       },
       {
         "id": "looper",
-        "name": "Looper Workflow",
+        "name": "Build a loop",
         "description": "Record a comp chorus against the app, overdub the bass, then solo over your own loop. The app's bass and organ stay silent: your loop is the band.",
         "noBacking": true,
         "choruses": [
@@ -70,8 +70,8 @@
       },
       {
         "id": "scales",
-        "name": "Scale Switcher",
-        "description": "One chorus per scale, cycling. Trains you to hear the flavor each note pool adds over the same changes. The fretboard overlay switches automatically each chorus.",
+        "name": "Compare scales",
+        "description": "A different scale every chorus over the same chords, so you can hear what each one does. The notes on the neck change for you.",
         "choruses": [
           {
             "label": "Minor pentatonic",
@@ -107,8 +107,8 @@
       },
       {
         "id": "band",
-        "name": "Band Rotation (Open-Mic Sim)",
-        "description": "Rotate roles every chorus like a real jam: comp → solo → solo → bass. The app's band drops out of whichever part is yours, exactly like trading parts with another guitarist at an open mic.",
+        "name": "Swap parts",
+        "description": "A new part every chorus, as at a jam: rhythm, two solos, bass. The band stops playing whichever part is yours.",
         "choruses": [
           {
             "label": "🎹 Comp",
@@ -139,7 +139,7 @@
       },
       {
         "id": "phrasing",
-        "name": "Call & Response Phrasing",
+        "name": "Call and response",
         "description": "Play a 2-bar phrase, rest 2 bars. The chart marks which is which. Resting is harder than playing: count through it.",
         "choruses": [
           {
@@ -187,7 +187,7 @@
         "drills": [
           {
             "id": "p1-shuffle-comp",
-            "title": "Shuffle rhythm at 70, 90 and 110 BPM",
+            "title": "Shuffle rhythm, from 70 to 110 BPM",
             "improves": "Steady rhythm playing (“comping”), and knowing which bar you’re in.",
             "goal": "Two-string shuffle chords through the 12 bars, over and over, with the band.",
             "tabs": [
@@ -210,13 +210,14 @@
             "how": [
               "With the band stopped, repeat the A7 bar: all downstrokes, first finger on fret 2, ring finger on fret 4. Rest your palm on the strings near the bridge to keep it short. Swing it: long-short, long-short.",
               "Practise moving to D7 and E7. It’s the same shape on other strings.",
-              "Press Start at 70 BPM and follow the chart for 5 minutes. The click lands on beats 2 and 4, where you play fret 4. If you slip, rejoin on the next bar.",
+              "Press Start and follow the chart. The click lands on beats 2 and 4, where you play fret 4. If you slip, rejoin on the next bar.",
               "Then say the bar number out loud on beat 1 of every bar, 1 to 12.",
-              "When you get through three choruses (three times through the 12 bars) without getting lost, use 90 BPM next session, then 110."
+              "When you get through three choruses (three times through the 12 bars) without getting lost, stop and rate it Clean. The drill then starts 5 BPM faster next time, up to 110."
             ],
             "doneWhen": "You play three choruses at 110 BPM and can say the bar number whenever you choose.",
             "cue": "Say the bar number on beat 1. If you slip, rejoin on the next bar.",
-            "trainerLink": "/blues?form=quick-change&key=A&bpm=70&click=2and4&overlay=off&drill=p1-shuffle-comp"
+            "trainerLink": "/blues?form=quick-change&key=A&bpm=70&click=2and4&overlay=off&drill=p1-shuffle-comp",
+            "targetBpm": 110
           },
           {
             "id": "p1-loop-point",
@@ -258,14 +259,15 @@
             "goal": "One strum on beat 1 of each bar, saying the chord name as you play it.",
             "how": [
               "Take one form per session from the Form menu: Standard, Quick Change, 8-Bar, Minor.",
-              "Play three choruses with the chart showing. Any chord shapes will do; there are some under Chord voicings.",
+              "Play three choruses with the chart showing. The chord shapes are on screen; any others you know are fine.",
               "Listen for what gives each form away. In A, Standard stays on A7 for four bars. Quick Change goes to D7 in bar 2. 8-Bar goes to E7 in bar 2. Minor starts on Am7, which sounds darker.",
               "Set Chart to Blind, which hides the chord names. Say each chord just before it arrives, then switch back to check yourself.",
               "Once you’ve played all four, put on blues recordings and name the form within four bars."
             ],
             "doneWhen": "You hear the first four bars of a blues recording and can say which of the four it is.",
             "cue": "Strum on beat 1 and say the chord. Listen for what happens in bar 2.",
-            "trainerLink": "/blues?form=standard&key=A&bpm=80&overlay=off&drill=p1-forms"
+            "trainerLink": "/blues?form=standard&key=A&bpm=80&overlay=off&drill=p1-forms",
+            "grips": true
           }
         ]
       },
@@ -306,7 +308,8 @@
             ],
             "doneWhen": "You play the pattern on all three chords at 70 BPM without looking at the tab.",
             "cue": "Swing it long-short. Land the root on beat 1.",
-            "trainerLink": "/blues?form=standard&key=A&bpm=70&overlay=bass-line&loop=1-4&drill=p2-boogie"
+            "trainerLink": "/blues?form=standard&key=A&bpm=70&overlay=bass-line&loop=1-4&drill=p2-boogie",
+            "targetBpm": 70
           },
           {
             "id": "p2-full-form",
@@ -314,14 +317,15 @@
             "improves": "Changing chords in time without a gap.",
             "goal": "The same boogie pattern through the whole form, in the key of E.",
             "how": [
-              "Press Start at 70 BPM and follow the bass tab, which changes with the chord.",
+              "Press Start and follow the bass tab, which changes with the chord.",
               "Look ahead: during the last two notes of each bar, move your eyes to where the next root is.",
               "If one change trips you up, set Loop to the two bars around it, then go back to Whole form.",
-              "When three choruses go by without a stumble, add 5 BPM. Work up to 100 over a couple of weeks."
+              "When three choruses go by without a stumble, rate it Clean. The drill starts 5 BPM faster next time, up to 100."
             ],
             "doneWhen": "Three clean choruses at 100 BPM without looking at the tab.",
             "cue": "Look ahead to the next root during beat 4.",
-            "trainerLink": "/blues?form=quick-change&key=E&bpm=70&overlay=bass-line&drill=p2-full-form"
+            "trainerLink": "/blues?form=quick-change&key=E&bpm=70&overlay=bass-line&drill=p2-full-form",
+            "targetBpm": 100
           },
           {
             "id": "p2-loop-swap",
